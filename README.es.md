@@ -10,7 +10,7 @@
 
 **mpv Desuka** es una distribución personalizada de mpv basada en AnimeJaNai, que engloba varios proyectos en un solo paquete más accesible. Creada con el objetivo de ver anime en la mejor calidad y mayor comodidad posible.  
 
-Estos proyectos van desde shaders, que en tiempo real, reescalan la imagen, mejoran su nitidez y reducen artefactos, hasta incluir herramientas adicionales para organizar capturas automaticamente, editar subtítulos sin salir del reproductor e integracion con DiscordRPC.
+Estos proyectos van desde shaders, que en tiempo real, reescalan la imagen, mejoran su nitidez y reducen artefactos, hasta incluir herramientas adicionales para organizar capturas automáticamente, editar subtítulos sin salir del reproductor e integración con DiscordRPC.
 
 Todo ello acompañado de una interfaz completa, moderna y más accesible que las versiones originales de mpv o mpvnet. Pudiendo incluso personalizar el diseño y el comportamiento del reproductor a tu gusto.
 
@@ -25,13 +25,13 @@ Todo ello acompañado de una interfaz completa, moderna y más accesible que las
 | Archivo  | [mpv-desuka-v2.0-ajn-v3.12.5-full.7z](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-full.7z)                                              | [mpv-desuka-v2.0-ajn-v3.12.5-patch.zip](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-patch.zip)                          |
 | Requiere | nada (base incluida)                          | [AJN v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5)                          |
 
-> 📝 Modificaciones hechas exclusivamente para [AnimeJaNai v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5). No usar en otra version; si AnimeJaNai se actualiza, espera la actualización de mpv Desuka.
+> 📝 Modificaciones hechas exclusivamente para [AnimeJaNai v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5). No usar en otra versión; si AnimeJaNai se actualiza, espera la actualización de mpv Desuka.
 
 ## 🧰 Instalación
 
 1. Puedes instalar la versión **portable completa** o bien descargar la versión [v3.12.5 de AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5) en tu formato favorito (instalador/portable) y según tu sistema operativo (Windows/Linux), y aplicar el **patch** de mpv Desuka encima, sobrescribiendo los archivos.
 
-2. Una vez todo colocado, lo primero que debes hacer es abrir `mpv desuka\AnimeJaNaiManager.exe` e ir a la pestaña **Components**. Ahí (o directamente al abrir), si tienes una GPU NVIDIA te saltará un popup donde te pedirá que instales unas dependencias; si no, probablemente no te pida nada, pero si te pide algo, tú instala.
+2. Una vez todo colocado, lo primero que debes hacer es abrir `mpv desuka\AnimeJaNaiManager.exe` e ir a la pestaña **Components**. Ahí (o directamente al abrir), si tienes una GPU NVIDIA, te saltará un popup donde te pedirá que instales unas dependencias; si no, probablemente no te pida nada, pero si te pide algo, tú instala.
 
 3. Después de eso cierra y ya puedes arrancar el mpv. Disfruta del anime! :D
 
@@ -41,7 +41,7 @@ Todo ello acompañado de una interfaz completa, moderna y más accesible que las
 
 ### [AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai) · Base 
 
-> **Version:** v3.12.5  
+> **Versión:** v3.12.5  
 
 Versión modificada de los reproductores mpv/mpvnet por AnimeJaNai.
 
@@ -51,7 +51,7 @@ Versión modificada de los reproductores mpv/mpvnet por AnimeJaNai.
 
 - AnimeJaNai incluye su propio updater, pero lo he desactivado por defecto, pues sobrescribiría parte de nuestros cambios, y si en el futuro cambia la estructura de la aplicación otra vez, se rompería todo. Dejo un archivo de configuración para que, si eres un usuario avanzado y deseas trastear con la aplicación, puedas hacerlo.
 
-  - En: `portable_config\script-opts\animejanai_update.conf`
+  - En: `mpv desuka\portable_config\script-opts\animejanai_update.conf`
     
 ---
     
@@ -89,14 +89,14 @@ https://github.com/user-attachments/assets/13f05267-cd61-4de9-ad7f-ce8030102465
 
 ### [**Anime4K**](https://github.com/bloc97/Anime4K) · Shader GLSL
 
-> **Version:** v4.0.1  
+> **Versión:** v4.0.1  
 
 Shaders ligeros que combinan filtros clásicos con pequeñas redes neuronales. Limpian artefactos y rescalan la imagen en tiempo real, sin necesidad de hardware potente. A cambio, tienden a suavizar la imagen y pueden perder detalle de fondos y texturas.
 
 ### **ModernX** · Script
 
 > **Fuente:** [Fork](https://github.com/zydezu/ModernX) más mantenida a día de hoy como base  
-> **Version:** ([739a201](https://github.com/zydezu/ModernX/commit/739a201b15547cccf39cd37cd2e6b32d0ab623e3) · Jul 25, 2026) + modificaciones Desuka  
+> **Versión:** ([739a201](https://github.com/zydezu/ModernX/commit/739a201b15547cccf39cd37cd2e6b32d0ab623e3) · Jul 25, 2026) + modificaciones Desuka  
 
 Interfaz moderna para mpv, con MUCHAS modificaciones propias.
 
@@ -183,7 +183,7 @@ Interfaz moderna para mpv, con MUCHAS modificaciones propias.
     - **Nombre del idioma:**  español, inglés, español latinoamericano, etc. (solo disponible en español e inglés).
     - **Código:**  `[es]`, `[en]`, `[es-419]`, etc.
 
-- **Personalización!**   Ponte la interfaz a tu gusto editando todo lo mencionado arriba en `portable_config\script-opts\modernx.conf`
+- **Personalización!**   Ponte la interfaz a tu gusto editando todo lo mencionado arriba en `mpv desuka\portable_config\script-opts\modernx.conf`
 
 - Bug fixes y optimizaciones:
   - Optimizado cómo se calcula el tiempo de vida de la interfaz. Antes al estar en pausa, podía congelarse en medio del desvanecimiento, cosa que en ocasiones podía congelar la aplicación entera.
@@ -204,7 +204,7 @@ Interfaz moderna para mpv, con MUCHAS modificaciones propias.
 
 ### [**Thumbfast**](https://github.com/po5/thumbfast) · Script
 
-> **Version:** ([0f711de](https://github.com/po5/thumbfast/commit/0f711de3138c9bd6718209d819ac54022c23ded2) · Jun 28, 2026) + modificaciones Desuka  
+> **Versión:** ([0f711de](https://github.com/po5/thumbfast/commit/0f711de3138c9bd6718209d819ac54022c23ded2) · Jun 28, 2026) + modificaciones Desuka  
 
 Muestra miniaturas en la barra de progreso, como en YouTube.  
 En mi versión arreglé el infame error "ERROR! cannot create mpv subprocess", esta vez sí, 100% real.
@@ -212,7 +212,7 @@ En mi versión arreglé el infame error "ERROR! cannot create mpv subprocess", e
 ### **Custom Screenshots Folder** · Script
 
 > **Fuente:** Mezcla propia de [customscreenshot.lua](https://github.com/jonniek/mpv-scripts/blob/master/customscreenshot.lua) y [screenshotfolder.lua](https://github.com/zydezu/mpvconfig/blob/main/scripts/screenshotfolder.lua)  
-> **Version:** last ([bc8bfe2](https://github.com/jonniek/mpv-scripts/commit/bc8bfe265cc45e51152acf885f7715339843dca7) · Apr 6, 2019) + ([f9b38cf](https://github.com/zydezu/mpvconfig/commit/f9b38cf6b55755ee27ff9f879cd44bb36798e65c) · Jul 10, 2026) + modificaciones Desuka  
+> **Versión:** last ([bc8bfe2](https://github.com/jonniek/mpv-scripts/commit/bc8bfe265cc45e51152acf885f7715339843dca7) · Apr 6, 2019) + ([f9b38cf](https://github.com/zydezu/mpvconfig/commit/f9b38cf6b55755ee27ff9f879cd44bb36798e65c) · Jul 10, 2026) + modificaciones Desuka  
 
 Capturas organizadas por serie y temporada según el modo elegido.
 
@@ -253,14 +253,14 @@ Capturas organizadas por serie y temporada según el modo elegido.
 
     Pero estas reglas vienen desactivadas por defecto. Para habilitarlas:
 
-    - Abre `portable_config\scripts\custom_screenshot_folder.lua`
+    - Abre `mpv desuka\portable_config\scripts\custom_screenshot_folder.lua`
     - Busca la tabla `custom_rules` en la línea 168.
     - Ahí dentro, cada bloque es una regla, y arriba de cada hay un comentario con un ejemplo para el caso que está hecha. Cada bloque tiene una clave `enabled` para activar o desactivar la regla (gana la primera regla activa que coincida).
 
   - Y si ninguna es útil en tu caso, pásale el script a tu IA y pídele que te haga una regla nueva.
 
 - En caso de que ninguna regla consiga identificar la serie o el vídeo no tiene una carpeta contenedora, la captura se guardará en una carpeta genérica llamada `_unmatched`, donde irán todas las capturas sin clasificar (`mpv screenshots / _unmatched / <Filename> (N).ext`).
-  - Puedes cambiar el nombre de la carpeta en `portable_config\script-opts\custom_screenshot_folder.conf` cambiando el valor de `quarantine_name=_unmatched`.
+  - Puedes cambiar el nombre de la carpeta en `mpv desuka\portable_config\script-opts\custom_screenshot_folder.conf` cambiando el valor de `quarantine_name=_unmatched`.
 
 - Con Ctrl+S y el botón en la interfaz, se saca una captura del vídeo sin subtítulos a resolución nativa, y con S se captura toda la ventana incluyendo los subtítulos y la interfaz visibles, como una captura de pantalla.
 
@@ -302,7 +302,7 @@ Editor de subtítulos en tiempo real! Directamente desde el reproductor!
 
 - Interpreta saltos de línea y soporta mantener pulsadas las teclas, desde letras hasta las flechas de movilidad.
 
-- Funciona extrayendo del mkv la pista de subs y las fuentes usadas en pantalla (si no las tienes instaladas) para renderizarlo de forma auténtica y las carga al video sin darte cuenta. Si hay varias líneas, se crean archivos con las otras líneas para usar como máscaras. Al final, todos los archivos temporales se eliminan automáticamente y solo se conserva el subtítulo editado (si no editaste nada, también se borra solo).
+- Funciona extrayendo del mkv la pista de subs y las fuentes usadas en pantalla (si no las tienes instaladas) para renderizarlo de forma auténtica y las carga al vídeo sin darte cuenta. Si hay varias líneas, se crean archivos con las otras líneas para usar como máscaras. Al final, todos los archivos temporales se eliminan automáticamente y solo se conserva el subtítulo editado (si no editaste nada, también se borra solo).
 
 ---
 
@@ -310,13 +310,13 @@ Editor de subtítulos en tiempo real! Directamente desde el reproductor!
 
 ### [**Autoload**](https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua) · Script
 
-> **Version:** [867990d](https://github.com/mpv-player/mpv/commit/867990d949e9ad99406e0f26e5528e95046b30a7) · Oct 15, 2026  
+> **Versión:** [867990d](https://github.com/mpv-player/mpv/commit/867990d949e9ad99406e0f26e5528e95046b30a7) · Oct 15, 2026  
 
 Carga automáticamente todos los archivos de vídeo en la carpeta a la lista de reproducción.
 
 ### [**DiscordRPC**](https://github.com/tnychn/mpv-discord) · Script
 
-> **Version:** first and last (9224b11 · Oct 12, 2024) (repo archivado, sin más updates) + modificaciones Desuka  
+> **Versión:** first and last (9224b11 · Oct 12, 2024) (repo archivado, sin más updates) + modificaciones Desuka  
 
 Integración con Discord Rich Presence. *(integración con ModernX)*
 
@@ -348,7 +348,7 @@ Buscador de actualizaciones de mpv Desuka.
 
 - Revisa en cada inicio si hay actualizaciones (activable/desactivable) y solo notifica si detecta una versión superior.
 
-- Configurable (on/off y más) desde `portable_config\script-opts\update_checker.conf`.
+- Configurable (on/off y más) desde `mpv desuka\portable_config\script-opts\update_checker.conf`.
 
 - Comprobación manual con `Alt+U` o desde el menú avanzado (Desuka > Check Updates), con indicador animado durante el proceso.
 
@@ -369,12 +369,12 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 #### ⚙️ Algunos detalles importantes
 
 - El guardado del **nivel de volumen** entre sesiones está desactivado por defecto.  
-  → Si quieres activarlo, abre `portable_config\mpvnet.conf` y cambia `remember-volume=no` a `yes`.
+  → Si quieres activarlo, abre `mpv desuka\portable_config\mpvnet.conf` y cambia `remember-volume=no` a `yes`.
 
 - La función **“watch later”** también está desactivada por defecto.  
-  → Para activarla, abre `portable_config\mpv.conf`, cambia `resume-playback=no` a `yes` y descomenta `watch-later-options=start`.
+  → Para activarla, abre `mpv desuka\portable_config\mpv.conf`, cambia `resume-playback=no` a `yes` y descomenta `watch-later-options=start`.
 
-- Las pistas de Audio y Subtítulos se cargarán automáticamente en este orden, independientemente de su posición (puedes cambiarlo en `mpv.conf`):  
+- Las pistas de Audio y Subtítulos se cargarán automáticamente en este orden, independientemente de su posición (puedes cambiarlo en `mpv desuka\portable_config\mpv.conf`):  
   → **Audio:** `Japonés`, `Inglés`, `Español`, etc.  
   → **Subtítulos:** `Español`, `Latino`, `Inglés`, etc.
 
@@ -384,20 +384,20 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 
 ## 🎞️ Comparaciones entre Shaders
 
-[Mejor encode vs AnimeJaNai V3.1 & V2 vs Anime4k](https://slow.pics/s/BOdM6ZwS)
+[Mejor encode vs AnimeJaNai V3.1 & V2 vs Anime4K](https://slow.pics/s/BOdM6ZwS)
 
-> 📝 ***Mejor Encode:** El mejor encode que existe, segun Sneedex y SeaDex. Uso la mejor version que existe del anime para que veas la diferencia que hay con los shaders, a pesar de ser la mejor version del anime que se puede descargar.*  
+> 📝 ***Mejor Encode:** El mejor encode que existe, según Sneedex y SeaDex. Uso la mejor versión que existe del anime para que veas la diferencia que hay con los shaders, a pesar de ser la mejor versión del anime que se puede descargar.*  
 
-> 📝 *Recomiendo usar la opción de Slider, que esta abajo del todo.*  
+> 📝 *Recomiendo usar la opción de Slider, que está abajo del todo.*  
 
-> 📝 *Fijate sobre todo en los fondos, los primeros planos y las lineas del dibujado (line art).*  
+> 📝 *Fíjate sobre todo en los fondos, los primeros planos y las líneas del dibujado (line art).*  
 
 | Shaders | Nitidez | Generación de artefactos nuevos | Potencia requerida | Notas |
 |-|-|-|-|-|
 | AnimeJaNai Quality V2 | ★★★★★ | ★★★★ | ★★★★★ | El más nítido, pero demasiado. Puede generar muchos artefactos. |
 | AnimeJaNai Balanced V2 | ★★★★ | ★★ | ★★★★ | El mejor balance entre nitidez y artefactos, en mi opinión. En movimiento, no se notan, solo pegado a la pantalla y con el frame pausado. Lo recomiendo si ves anime a cierta distancia y para pantallas 4K grandes. |
 | AnimeJaNai Performance V2 | ★★★⯪ | ★ | ★★★ | No tan perfecto en fondos y texturas como el Balanced V2, pero mantiene buen balance. |
-| Anime4K Mode A | ★★★ | ★★★★★ | ☆ | Muy nitido a coste 0 de potencia, pero a cambio de una pérdida enorme de detalles en texturas, fondos y a veces un line art irregular. |
+| Anime4K Mode A | ★★★ | ★★★★★ | ☆ | Muy nítido a coste 0 de potencia, pero a cambio de una pérdida enorme de detalles en texturas, fondos y a veces un line art irregular. |
 | AnimeJaNai Balanced V3.1 (Sharp) | ★★ | ☆ | ★★★★ | El mejor balance entre fidelidad y nitidez. Lo recomiendo como alternativa al Balanced V2. |
 | AnimeJaNai Performance V3.1 (Sharp) | ★ | ☆ | ★★★ | — |
 | AnimeJaNai Balanced V3.1 (Standard) | ☆ | ☆ | ★★★★ | — |
@@ -407,7 +407,7 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 
 > 📝 *Las variantes de AnimeJaNai V3.1 (Standard) no mejoran la nitidez, su función es la de eliminar todos los artefactos que pueda tener la imagen.*
 
-> 📝 *Mis favoritos son el AnimeJaNai Balanced V2 y el AnimeJaNai Balanced V3.1 (Sharp). Si te limita la GPU, baja a sus versiones Performance, y si aun así no puedes, Anime4k siempre está ahí*
+> 📝 *Mis favoritos son el AnimeJaNai Balanced V2 y el AnimeJaNai Balanced V3.1 (Sharp). Si te limita la GPU, baja a sus versiones Performance, y si aún así no puedes, Anime4K siempre está ahí*
 
 > 📝 *La potencia real depende de la resolución de tu pantalla: a menor resolución, una gráfica menos potente será suficiente*
 
@@ -415,7 +415,7 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 
 > 📝 *Todo se puede hacer desde la interfaz.*
 
-<details><summary>Click para abrir</summary>
+<details><summary>Clic para abrir</summary>
     
 - `Click derecho`, `Espacio` ➝ Pausa  
 - `↑` ➝ Subir volumen (+2)  
@@ -447,14 +447,14 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 - `Ctrl + Click derecho` ➝ Abre el menú contextual con todos los ajustes
 - `C` ➝ Abre el menú de mpvnet *(porfa no toques nada o puedes romper la config 😭🙏🏻 y será culpa tuya, no mía)*
 
-> 📝 *AnimeJaNai y anime4k se pueden usar en conjunto, pero es muy criminal, mejor no lo hagas.*
+> 📝 *AnimeJaNai y Anime4K se pueden usar en conjunto, pero es muy criminal, mejor no lo hagas.*
 
 </details>
 
 ## 🗺️ Roadmap
 
 Ideas futuras: [ROADMAP.md](ROADMAP.md).
-¿Tienes alguna idea para mejorar aun más mpv Desuka? Hazmelo saber en un issue.
+¿Tienes alguna idea para mejorar aún más mpv Desuka? Hazmelo saber en un issue.
 
 ## ☕ **APOYA MI TRABAJO**
 
