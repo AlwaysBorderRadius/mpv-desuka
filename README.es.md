@@ -8,28 +8,28 @@
 
 </div>
 
-**mpv Desuka** es una versión personalizada de mpv, que engloba varios proyectos en un solo paquete más accesible. Creada con el objetivo de ver anime en la mejor calidad y mayor comodidad posible.  
+**mpv Desuka** es una distribución personalizada de mpv basada en AnimeJaNai, que engloba varios proyectos en un solo paquete más accesible. Creada con el objetivo de ver anime en la mejor calidad y mayor comodidad posible.  
 
-Remasteriza a 4K la imagen original con el uso de shaders en tiempo real, sin perder detalles del fondo de la escena ni de las texturas, a la vez que se eliminan los artefactos más visibles que puedan haber. Incluye también, una interfaz moderna y funciones extra, convirtiéndolo así en un reproductor completo y fácil de usar, a diferencia del mpv/mpvnet base. 
+Estos proyectos van desde shaders, que en tiempo real, reescalan la imagen, mejoran su nitidez y reducen artefactos, hasta incluir herramientas adicionales para organizar capturas automaticamente, editar subtítulos sin salir del reproductor e integracion con DiscordRPC.
+
+Todo ello acompañado de una interfaz completa, moderna y más accesible que las versiones originales de mpv o mpvnet. Pudiendo incluso personalizar el diseño y el comportamiento del reproductor a tu gusto.
 
 > 📝 *También apto para pelis y series de acción real, pero no uses los shaders ahí, eh.*
 
-<img width="2674" height="1383" alt="Captura de pantalla (427)" src="https://github.com/user-attachments/assets/195fad87-b80a-42a7-88ba-d2e7e4601df4" />
-
-[ModernX Demo.webm](https://github.com/user-attachments/assets/62ef7985-2fb5-4f2a-93ca-3e86ef8f28c4)
+<img width="2796" height="1398" alt="imagen" src="https://github.com/user-attachments/assets/5cd75896-288f-4925-b76c-2bd874ac11f9" />
 
 ## 📦 Descargas
 
-|          | Full portable (Windows / Linux (wine/proton)) | Patch (sobre AJN v3.12.5) |
+|          | Full portable (Windows / Linux (wine/proton)) | Patch (sobre AnimeJaNai v3.12.5) |
 | ---------- | ----------------------------------------------- | --------------------------- |
 | Archivo  | [mpv-desuka-v2.0-ajn-v3.12.5-full.7z](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-full.7z)                                              | [mpv-desuka-v2.0-ajn-v3.12.5-patch.zip](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-patch.zip)                          |
 | Requiere | nada (base incluida)                          | [AJN v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5)                          |
 
-> 📝 Base probada: [AJN v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5). No mezclar con otra base; si AJN se actualiza, espera la actualización de mpv Desuka.
+> 📝 Modificaciones hechas exclusivamente para [AnimeJaNai v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5). No usar en otra version; si AnimeJaNai se actualiza, espera la actualización de mpv Desuka.
 
 ## 🧰 Instalación
 
-1. Puedes instalar la versión portable completa o bien descargar la versión [v3.12.5 de AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5) en tu formato favorito (instalador/portable) y según tu sistema operativo, y aplicar el patch de mpv Desuka encima, sobrescribiendo los archivos.
+1. Puedes instalar la versión **portable completa** o bien descargar la versión [v3.12.5 de AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5) en tu formato favorito (instalador/portable) y según tu sistema operativo (Windows/Linux), y aplicar el **patch** de mpv Desuka encima, sobrescribiendo los archivos.
 
 2. Una vez todo colocado, lo primero que debes hacer es abrir `mpv desuka\AnimeJaNaiManager.exe` e ir a la pestaña **Components**. Ahí (o directamente al abrir), si tienes una GPU NVIDIA te saltará un popup donde te pedirá que instales unas dependencias; si no, probablemente no te pida nada, pero si te pide algo, tú instala.
 
@@ -92,12 +92,6 @@ https://github.com/user-attachments/assets/13f05267-cd61-4de9-ad7f-ce8030102465
 > **Version:** v4.0.1  
 
 Shaders ligeros que combinan filtros clásicos con pequeñas redes neuronales. Limpian artefactos y rescalan la imagen en tiempo real, sin necesidad de hardware potente. A cambio, tienden a suavizar la imagen y pueden perder detalle de fondos y texturas.
-
-<details><summary> ➡️ Clica para expandir ⬅️ </summary>
-
-#### ⚙️ Algunos detalles importantes
-
-</details>
 
 ### **ModernX** · Script
 
@@ -212,7 +206,8 @@ Interfaz moderna para mpv, con MUCHAS modificaciones propias.
 
 > **Version:** ([0f711de](https://github.com/po5/thumbfast/commit/0f711de3138c9bd6718209d819ac54022c23ded2) · Jun 28, 2026) + modificaciones Desuka  
 
-Muestra miniaturas en la barra de progreso, como en YouTube. En mi versión arreglé el infame error "ERROR! cannot create mpv subprocess", esta vez sí, 100% real.
+Muestra miniaturas en la barra de progreso, como en YouTube.  
+En mi versión arreglé el infame error "ERROR! cannot create mpv subprocess", esta vez sí, 100% real.
 
 ### **Custom Screenshots Folder** · Script
 
@@ -337,8 +332,6 @@ Integración con Discord Rich Presence. *(integración con ModernX)*
 
 - Ahora la ruta al .exe es portable, con lo cual ya no tendrás que configurar nada para usarlo.
 
-- Nota: si usas el reproductor junto a Seanime (el mejor reemplazo del explorador de archivos para ver el anime descargado), cosa que recomiendo, desactiva la función de Discord de mpv Desuka en `portable_config\script-opts\discord.conf` (`active=no`), pues el Discord Rich Presence de Seanime es mucho mejor.
-
 ---
 
 </details>
@@ -461,7 +454,7 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 ## 🗺️ Roadmap
 
 Ideas futuras: [ROADMAP.md](ROADMAP.md).
-¿Cómo podemos mejorar más mpv Desuka? Hazmelo saber en un issue.
+¿Tienes alguna idea para mejorar aun más mpv Desuka? Hazmelo saber en un issue.
 
 ## ☕ **APOYA MI TRABAJO**
 
