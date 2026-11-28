@@ -1,3 +1,4 @@
+-- Upstream: https://github.com/zydezu/ModernX @ 739a201
 --[[
     modernx.lua v2.0 by AlwaysBorderRadius 
     (based on ModernX v0.4.7 by zydezu, https://github.com/zydezu/ModernX)
@@ -189,7 +190,7 @@ local user_opts = {
     show_shader_button = true, -- >>> EDIT Desuka <<< -- show shader button (Anime4K + AnimeJaNai menu)
     show_subedit_button = true, -- >>> EDIT Desuka <<< -- show subtitle edit tool button
     screenshot_button = false,      -- show screenshot button
-    screenshot_flag = "subtitles",  -- flag for screenshot button: "subtitles", "video", "window", "each-frame"
+    screenshot_flag = "subtitles",  -- flag for screenshot button: "subtitles", "video" or "window" (each-frame needs %n templates, unsupported)
     -- https://mpv.io/manual/master/#screenshot-commands
 
     download_button = true,            -- show download button on web videos (requires yt-dlp and ffmpeg)
@@ -427,6 +428,9 @@ local language = {
         -- <<< CUSTOM Desuka >>>
         -- used by track_header(): "%s tracks:" / "Pista de %s:"
         tracks_header = '%s tracks:',
+        -- >>> CUSTOM Desuka: untitled track fallback <<<
+        untitled_track = '%s track %d',
+        -- <<< CUSTOM Desuka >>>
         playlist = 'Playlist',
         playlistshuffled = 'Shuffled playlist',
         nolist = 'Playlist is empty',
@@ -464,6 +468,7 @@ local language = {
         novideo = 'No hay pistas de video disponibles',
         -- used by track_header(): "%s tracks:" / "Pista de %s:"
         tracks_header = 'Pista de %s:',
+        untitled_track = 'Pista de %s %d',
         playlist = 'Playlist',
         playlistshuffled = 'Playlist mezclada',
         nolist = 'Playlist vacía',
@@ -1466,6 +1471,15 @@ local function track_header(ttype)
 end
 -- <<< CUSTOM Desuka >>>
 
+-- >>> CUSTOM Desuka: untitled track fallback <<<
+-- Fallback when a track carries neither lang nor title ("Video track 1").
+function track_fallback_label(ttype, n)
+    local label = valid_types[ttype] or ""
+    if (user_opts.language or "en") == "es" then label = label:lower() end
+    return string.format(texts.untitled_track, label, n)
+end
+-- <<< CUSTOM Desuka >>>
+
 -- updates the OSC internal playlists, should be run each time the track-layout changes
 function update_tracklist()
     local tracktable = mp.get_property_native('track-list', {})
@@ -1547,7 +1561,7 @@ function get_tracklist(ttype)
             else
                 label = title
             end
-            local full = (label ~= "" and label or texts.na)
+            local full = (label ~= "" and label or track_fallback_label(ttype, n))
             message = message .. '\n' .. full
             local row = { full = full }
             if drew_flag then
@@ -3959,7 +3973,7 @@ local function track_menu_build(ttype)
         else
             label = title
         end
-        item.full = (label ~= "" and label or texts.na)
+        item.full = (label ~= "" and label or track_fallback_label(ttype, n))
         if drew_flag then
             item.head = ""
             if lang_label and title ~= "" and label:sub(1, #lang_label) == lang_label then
@@ -6366,6 +6380,14 @@ function validate_user_opts()
         user_opts.menu_button = true
     end
     -- <<< CUSTOM Desuka >>>
+    -- >>> CUSTOM Desuka: screenshot flag allowlist <<<
+    if user_opts.screenshot_flag ~= "subtitles" and
+        user_opts.screenshot_flag ~= "video" and
+        user_opts.screenshot_flag ~= "window" then
+        mp.msg.warn("screenshot_flag cannot be '" .. tostring(user_opts.screenshot_flag) .. "'. Using 'subtitles'.")
+        user_opts.screenshot_flag = "subtitles"
+    end
+    -- <<< CUSTOM Desuka >>>
     -- >>> CUSTOM Desuka: idle chrome <<<
     if type(user_opts.show_in_idle) ~= "boolean" then
         mp.msg.warn("show_in_idle must be boolean. Using true.")
@@ -6648,11 +6670,28 @@ function shader_state()
     return { a4k = a4k, ajn = ajn }
 end
 
--- Display name for an AJN slot: V3 presets, live profile names, Custom N, off = nil.
+-- Display name for a V3.1 preset with its Sharp/Standard variant.
+-- The Manager writes quality/balanced/performance_preset=sharp, and deletes
+-- the line for Standard, so missing means Standard, not unknown.
+function ajn_preset_variant(slot)
+    local key = nil
+    if slot == 1001 then key = "quality_preset"
+    elseif slot == 1002 then key = "balanced_preset"
+    elseif slot == 1003 then key = "performance_preset"
+    else return nil end
+    local presets = ajn_slot_presets()
+    local v = presets and presets[key] or nil
+    if type(v) == "string" and v:match("^%s*(.-)%s*$"):lower() == "sharp" then
+        return "Sharp"
+    end
+    return "Standard"
+end
+
+-- Display name for an AJN slot: V3.1 presets, live profile names, Custom N, off = nil.
 function ajn_slot_label(slot)
-    if slot == 1001 then return "Quality"
-    elseif slot == 1002 then return "Balanced"
-    elseif slot == 1003 then return "Performance"
+    if slot == 1001 then return "Quality V3.1 (" .. ajn_preset_variant(1001) .. ")"
+    elseif slot == 1002 then return "Balanced V3.1 (" .. ajn_preset_variant(1002) .. ")"
+    elseif slot == 1003 then return "Performance V3.1 (" .. ajn_preset_variant(1003) .. ")"
     elseif slot and slot > 0 then
         local name = ajn_slot_names()[slot]
         if name and name ~= "" then return name end
@@ -6738,43 +6777,69 @@ mp.register_script_message("aji-slot", function(slot)
     if n then aji_slot_tracked = n end
 end)
 
--- Live AnimeJaNai custom profile names ([slot_N] profile_name), mtime-cached
--- so hover tooltips can call it every frame without re-reading the file.
-ajn_slot_cache = { path = nil, mtime = nil, names = {} }
+-- Live AnimeJaNai slot data ([slot_N] profile_name + [global] presets),
+-- mtime-cached so hover tooltips can call it every frame without re-reading.
+ajn_slot_cache = { path = nil, mtime = nil, names = {}, presets = {} }
 
-function ajn_slot_names()
-    local names = {}
+function ajn_slot_data()
+    local names, presets = {}, {}
     local ok, path = pcall(mp.command_native, { "expand-path", "~~/../animejanai/animejanai.conf" })
-    if not ok or type(path) ~= "string" or path == "" then return names end
+    if not ok or type(path) ~= "string" or path == "" then return names, presets end
     local info = mp.utils.file_info(path)
     local mtime = info and info.mtime or nil
     if ajn_slot_cache.path == path and ajn_slot_cache.mtime == mtime then
-        return ajn_slot_cache.names
+        return ajn_slot_cache.names, ajn_slot_cache.presets
     end
     local f = io.open(path, "r")
     if f then
-        local slot = nil
+        local slot, in_global = nil, false
         for line in f:lines() do
             line = line:gsub("\r$", "")
-            local sec = line:match("^%[slot_(%d+)%]")
+            local sec = line:match("^%[(.-)%]")
             if sec then
-                slot = tonumber(sec)
-            else
+                local n = sec:match("^slot_(%d+)$")
+                slot = n and tonumber(n) or nil
+                in_global = sec == "global"
+            elseif in_global then
+                local k, v = line:match("^([a-z_]+)%s*=%s*(.-)%s*$")
+                if k == "quality_preset" or k == "balanced_preset" or k == "performance_preset" then
+                    presets[k] = v
+                end
+            elseif slot then
                 local name = line:match("^profile_name=(.-)%s*$")
-                if slot and name and name ~= "" and name ~= "New Profile" then names[slot] = name end
+                if name and name ~= "" and name ~= "New Profile" then names[slot] = name end
             end
         end
         f:close()
     end
-    ajn_slot_cache.path, ajn_slot_cache.mtime, ajn_slot_cache.names = path, mtime, names
+    ajn_slot_cache.path, ajn_slot_cache.mtime = path, mtime
+    ajn_slot_cache.names, ajn_slot_cache.presets = names, presets
+    return names, presets
+end
+
+function ajn_slot_names()
+    local names = ajn_slot_data()
     return names
 end
 
--- Display leaf for AnimeJaNai custom slot rows (both dropdowns share the tree).
--- First claim wins: duplicate profile names keep their "Custom N" label so no
--- two rows collapse into one command via the tree's later-wins dedup.
+function ajn_slot_presets()
+    local _, presets = ajn_slot_data()
+    return presets
+end
+
+-- Display leaf for AnimeJaNai slot rows (both dropdowns share the tree).
+-- V3.1 presets show their Sharp/Standard variant; custom slots show the live
+-- profile name. First claim wins: duplicate profile names keep their
+-- "Custom N" label so no two rows collapse into one command via the tree's
+-- later-wins dedup.
+-- Empty slots (blank/"New Profile": no entry in names) return "": the tree
+-- skips empty leaves, so they stay out of the menu while Ctrl+1..9 still work.
 function ajn_slot_leaf(segs, leaf, names, parent)
     if #segs == 3 and segs[1] == "AnimeJaNai" and segs[2] == "Slots" then
+        if leaf == "Quality V3.1" then return ajn_slot_label(1001)
+        elseif leaf == "Balanced V3.1" then return ajn_slot_label(1002)
+        elseif leaf == "Performance V3.1" then return ajn_slot_label(1003)
+        end
         local n = leaf:match("^Custom (%d+)$")
         if n then
             local name = names and names[tonumber(n)]
@@ -6782,6 +6847,7 @@ function ajn_slot_leaf(segs, leaf, names, parent)
                 if parent and parent.index["_leaf:" .. name] then return leaf end
                 return name
             end
+            return ""
         end
     end
     return leaf
@@ -7411,12 +7477,7 @@ local function osc_init()
     ne.tooltipF = texts.screenshot
     ne.visible = (osc_param.playresx >= 900 - outeroffset - (user_opts.loop_button and 0 or 100) - (user_opts.ontop_button and 0 or 100) - (user_opts.info_button and 0 or 100))
     ne.eventresponder["mbtn_left_up"] = function()
-        local temp_sub_pos = mp.get_property("sub-pos")
-        if user_opts.screenshot_flag == "subtitles" or user_opts.screenshot_flag == "subtitles+each-frame" then
-            mp.commandv("set", "sub-pos", 100)
-        end
-        mp.commandv("osd-msg", "screenshot", user_opts.screenshot_flag)
-        mp.commandv("set", "sub-pos", temp_sub_pos)
+        mp.commandv("script-message-to", "custom_screenshot_folder", "custom_screenshot_folder-shot", user_opts.screenshot_flag) -- >>> EDIT Desuka <<< -- numbered via script, never collides
     end
 
     --tog_info
@@ -7917,6 +7978,7 @@ end
 function show_osc()
     -- show when disabled can happen (e.g. mouse_move) due to async/delayed unbinding
     if not state.enabled then return end
+    if subedit_osc_lock then return end -- >>> EDIT Desuka <<< -- subtitle editor holds the OSC hidden
 
     mp.msg.trace('show_osc')
     --remember last time of invocation (mouse move)
@@ -7994,6 +8056,7 @@ function pause_state(_, enabled)
         return
     end
     state.paused = enabled
+    if subedit_osc_lock then request_tick() return end -- >>> EDIT Desuka <<< -- subtitle editor holds the OSC hidden
     if user_opts.show_on_pause then
         if enabled then
             visibility_mode("auto")
@@ -9107,6 +9170,33 @@ mp.register_script_message("modernx-toast", function(a1, a2, a3, a4)
 end)
 mp.register_script_message("modernx-toast-clear", function(source)
     clear_toast(source, source == nil or source == "")
+end)
+-- <<< CUSTOM Desuka >>>
+
+-- >>> CUSTOM Desuka: subtitle-editor OSC lock <<<
+-- quick_subtitle_edit hides the whole OSC while selecting/editing (mouse
+-- movement would cover the subs and every click could mutate state mid-edit).
+-- show_osc/pause_state honor the flag; the toast still renders with OSC hidden.
+subedit_osc_lock = false
+subedit_prev_visibility = "auto"
+function subedit_set_osc_lock(on)
+    if on == "on" then
+        if not subedit_osc_lock then
+            local cur = mp.get_property("user-data/osc/visibility")
+            if cur == "always" or cur == "never" or cur == "auto" then
+                subedit_prev_visibility = cur
+            end
+        end
+        subedit_osc_lock = true
+        hide_osc()
+        visibility_mode("never")
+    else
+        subedit_osc_lock = false
+        visibility_mode(subedit_prev_visibility or "auto")
+    end
+end
+mp.register_script_message("modernx-edit-lock", function(v)
+    if v == "on" or v == "off" then subedit_set_osc_lock(v) end
 end)
 -- <<< CUSTOM Desuka >>>
 

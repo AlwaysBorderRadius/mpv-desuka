@@ -1,554 +1,462 @@
 <div align="center">
 
-[🇪🇸 Español](#mpvnet-desuka) | [🇬🇧 English](#mpvnet-desuka-en)
+🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-[![Downloads](https://img.shields.io/github/downloads/AlwaysBorderRadius/mpvnet-desuka/total?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpvnet-desuka/releases) [![Release](https://img.shields.io/github/v/release/AlwaysBorderRadius/mpvnet-desuka?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpvnet-desuka/releases) [![Stars](https://img.shields.io/github/stars/AlwaysBorderRadius/mpvnet-desuka?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpvnet-desuka/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/AlwaysBorderRadius/mpv-desuka/total?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpv-desuka/releases) [![Release](https://img.shields.io/github/v/release/AlwaysBorderRadius/mpv-desuka?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpv-desuka/releases) [![Stars](https://img.shields.io/github/stars/AlwaysBorderRadius/mpv-desuka?style=for-the-badge)](https://github.com/AlwaysBorderRadius/mpv-desuka/stargazers)
 
-# ✨MPVNET DESUKA✨
-
-</div>
-
-**mpvnet desuka** es una versión personalizada de mpvnet creada con el objetivo de ver anime en la mejor calidad y comodidad posible.  
-Remasteriza a 4k la imagen original con el uso de shaders en tiempo real, sin perder detalles del fondo de la escena ni de las texturas, a la vez que se eliminan los artefactos mas visibles que puedan haber. Incluye tambien, una interfaz moderna y funciones extra, convirtiendolo asi en un reproductor completo y fácil de usar, a diferencia del mpv/mpvnet base. 
-
-> 📝 *Tambien apto para pelis y series.*
-
-<img width="2674" height="1383" alt="Captura de pantalla (427)" src="https://github.com/user-attachments/assets/195fad87-b80a-42a7-88ba-d2e7e4601df4" />
-
-### 🎞️ Comparaciones
-
-| Escenarios | Mejor Encode* vs AnimeJaNai V2 UC vs Anime4k Mode A (los mas nitidos) |
-|-|-|
-| Primeros Planos | [Link](https://slow.pics/c/Cb703Qla) |
-| Fondos y Texturas | [Link](https://slow.pics/c/AR9TAsPZ) |
-
-> 📝 ***Mejor Encode:** El mejor encode que existe, segun Sneedex y SeaDex.*  
-
-| Shaders | Comparaciones Extra |
-|-|-|
-| Mejor Encode vs AnimeJaNai V3 C vs AnimeJaNai V2 UC vs Anime4k Mode A | [Link](https://slow.pics/c/XJtobDb0) |
-| Mejor Encode vs AnimeJaNai V3 C vs AnimeJaNai V3 Sharp SUC / UC / C vs AnimeJaNai V2 UC | [Link](https://slow.pics/c/3Cz5SCTY) |
-| Mejor Encode vs Anime4k Mode A vs AnimeJaNai V2 SUC vs AnimeJaNai V2 UC | [Link](https://slow.pics/c/QgO4Wf5i) |
-
-> 📝 *Si te cuesta ver las diferencias entre, por ejemplo: la 2a captura y la 4a o 5a, usa la opción de Slider.*  
-
-### Mi recomendacion:  
-
-| Opción Recomendada | Shader y Modelo | Situaciones de uso |
-|-|-|-|
-| Opcion 1 | AnimeJaNai V2 UC | El más nitido, sin pasarse (en mi opinion, AnimeJaNai V2 C es demasiado). |
-| Opcion 2 | AnimeJaNai V3 Sharp C > UC > SUC | Recomendado si eres mas puritano y quieres un buen balance entre nitidez/fidelidad. |
-| Opcion 3 | AnimeJaNai V2 SUC > Anime4k | Recomendado si quieres mas nitidez, pero te limita la GPU. (Ambas opciones difuminan un poco los fondos, sobretodo Anime4k). |
-| Opcion 4 | AnimeJaNai V3 C > UC > SUC | Recomendado si eres muy puritano, y solo quieres pulir la imagen y eliminar todos los artefactos que pueda tener el encode. |
-
-## 🧰 Instalación
-
-> 🪟 **Made for Windows**  
-> 💻 *Aunque tambien funciona en Linux mediante WINE o Proton.*
-
-1. **Extrae** la carpeta `mpvnet desuka` donde quieras.  
-   - Recomendado: `C:\Program Files\mpvnet desuka` o `C:\APPs\mpvnet desuka` si eres especial como yo.
-
-2. Si lo has guardado en otra ruta:
-   - Ve a `portable_config/script-opts/discord.conf`
-   - Edita la ruta en esta linea: `binary_path=C:\Program Files\mpvnet desuka\mpv-discord.exe`
-
-3. Para **GPUs AMD**:
-   - Abre `mpvnet desuka > ctrl+E > Global Settings`
-   - Y cambia `Upscaling Backend` de `TensorRT` a `DirectML`
-
-4. En **GPUs NVIDIA RTX**:
-   - La primera vez que cargues cada modelo de **AnimeJaNai**, se abrira una terminal. No te asustes, eso es el engine creando un perfil `.engine` para tu PC.  
-
-- Ten en cuenta que AnimeJaNai es un shader pesado y cada vez que lo actives tardara unos segundos en verse el cambio en el video.  
-  Pausa el video antes de activarlo, desactivarlo o cambiar de modelo y no maximices ni entres en pantalla completa mientras carga.
-
-- El mpvnet de AnimeJaNai es muy sensible, asi que tratalo con delicadeza.  
-  Si esta haciendo una cosa (cargando un modelo, desvaneciendo la interfaz...), espera a que termine antes de hacer la siguiente (cambiar la pista de subs, avanzar/retroceder...).
-
-5. Ahora te toca aprender las **Keybinds** para saber como usarlo del todo :)  
-Leete tambien el **changelog** (¡muy interesante!) y la **documentacion** + la documentacion de lo que esta incluido si quieres saber mas.
-
-### 🧯 Troubleshooting
-
-- Si AnimeJaNai no funciona (no carga o no ves cambios):  
-➝ Borra todos los `.engine` en `mpvnet desuka/animejanai/onnx` (solo para GPUs NVIDIA RTX)
-
-- Si mpvnet o la interfaz se congela:  
-➝ Abre el Administrador de tareas y mata el proceso de `mpvnet` y `mpv-discord.exe`. 
-
-## 📖 Documentación
-
-### 🔧 Requisitos recomendados
-
-- **AnimeJaNai**:
-
-| Modelo | GPU |
-|-|-|
-| Compact (C) | RTX 4090 |
-| Ultra Compact (UC) | RTX 3080 |
-| Super Ultra Compact (SUC) | RTX 3060 |
-
-- **Anime4K** *(mas ligero)*:
-
-| Resolucion de tu pantalla | Modo | GPU |
-|-|-|-|
-| 4K | Cualquier Modo | GPU de gama media-alta y alta |
-| 1080p | Cualquier Modo | GPU de gama media-baja y media |
-
-### 🧩 ¿Qué incluye?
-
-| | Tipo | Descripción |
-|-|-|-|
-| [**AnimeJaNai V2 & V3**](https://github.com/the-database/mpv-upscale-2x_animejanai) | Shader ONNX | V2: Remasteriza la imagen a 4K aumentando drasticamente el nivel de detalle y nitidez, a la vez que elimina artefactos, pero en algunos casos puede verse raro en escenas con blur o aberracion cromatica. V3: Recomendado para puristas. Remasteriza la imagen a 4K manteniendo todos los detalles, arreglando el line art, eliminando bordes de sierra y otros artefactos que puedan haber, mientras preserva los efectos originales de blur, difuminados, aberracion cromatica... Aunque cuesta apreciar la diferencia. En cambio la version Sharp, ofrece lo mismo, pero con un poco mas de nitidez.  |
-| [**Anime4K**](https://github.com/h5mcbox/anime4k) | Shader GLSL | Mejora la nitidez y elimina artefactos, pero suaviza mucho la imagen, perdiendo asi detalles del fondo de la escena y texturas aplicadas al dibujado. |
-| [**autoload**](https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua) | Script | Carga automáticamente todos los archivos de vídeo en la carpeta a la lista de reproducción. |
-| [**modernX**](https://github.com/zydezu/ModernX) | Script | Interfaz moderna para mpv, con modificaciones propias. *(Uso la rama mas mantenida a dia de hoy)* |
-| [**thumbfast**](https://github.com/po5/thumbfast) | Script | Muestra miniaturas en la barra de progreso, como en YouTube. *(Uso una version antigua a proposito)* |
-| [**DiscordRPC**](https://github.com/tnychn/mpv-discord) | Script | Integración con Discord Rich Presence. |
-| **Custom Config** | Configuración | Comportamiento del reproductor personalizado, a travs de modificaciones a: mpv.conf, mpvnet.conf input.conf, animejanai.conf y script-opts. Fuentes: [Ref1](https://github.com/the-database/mpv-upscale-2x_animejanai) · [Ref2](https://github.com/Tsubajashi/mpv-settings) |
-| [**mpvnet**](https://github.com/the-database/mpv-upscale-2x_animejanai) | Reproductor Base | Version modificada por AnimeJaNai. |
-
-### ⌨️ Keybinds importantes
-
-- `Click derecho`, `Espacio` ➝ Pausa  
-- `Ctrl + Click derecho` ➝ Abre el menú contextual con todos los ajustes  
-- `Ctrl + E` ➝ Abre el menú de AnimeJaNai  
-- `Ctrl + J` ➝ Muestra qué modelo de AnimeJaNai está activo  
-- `C` ➝ Abre el menú de mpvnet *(porfa no toques nada o puedes romper la config 😭🙏🏻 y será culpa tuya, no mía)*  
-- `Ctrl + 1 / 2 / 3` ➝ Activa AnimeJaNai V2 ( C / UC / SUC )
-- `Ctrl + 4 / 5 / 6` ➝ Activa AnimeJaNai V3 Sharp ( C / UC / SUC )
-- `Ctrl + 7 / 8` ➝ Perfiles de AnimeJaNai vacios, por si quieres encadenar varios modelos en un perfil nuevo, desde el menu de AnimeJaNai. 
-- `Ctrl + 7` ➝ Activa AnimeJaNai V1 SD Beta  
-- `Shift + 1 / 2 / 3` ➝ Activa AnimeJaNai V3 ( C / UC / SUC )  
-- `Ctrl + 0` ➝ Desactiva AnimeJaNai  
-- `1–6` ➝ Activa los diferentes modos de Anime4K  
-- `0` ➝ Desactiva Anime4K  
-- `D` ➝ Activa o desactiva Discord Rich Presence  
-- `S` ➝ Toma capturas de pantalla desde el reproductor  
-- `↑` ➝ Subir volumen (+2)  
-- `↓` ➝ Bajar volumen (−2)  
-- `Shift + ↑` ➝ Subir volumen (+50)  
-- `Shift + ↓` ➝ Bajar volumen (−50)  
-- `→` ➝ Avanzar 5 segundos  
-- `←` ➝ Retroceder 5 segundos  
-- `Ctrl + →` ➝ Avanzar 85 segundos  
-- `Ctrl + ←` ➝ Retroceder 85 segundos
-- `Shift + →` ➝ Avanzar un fotograma  
-- `Shift + ←` ➝ Retroceder un fotograma  
-
-> 📝 *AnimeJaNai y anime4k se pueden usar en conjunto, pero es muy criminal, mejor no lo hagas.*
-
-### ⚙️ Algunos detalles importantes
-
-- El guardado del **nivel de volumen** entre sesiones está desactivado por defecto.  
-  → Si quieres activarlo, abre `mpvnet.conf` y cambia `remember-volume=no` a `yes`.
-
-- La función **“watch later”** también está desactivada por defecto.  
-  → Para activarla, abre `mpv.conf`, cambia `resume-playback=no` a `yes` y descomenta `watch-later-options=start`.
-
-- Algunos botones de la interfaz tienen **dos funciones**:  
-  → **Click derecho** = función principal  
-  → **Click izquierdo** = función alternativa
-
-- Las pistas de Audio y Subtitulos se cargaran automatiamente en este orden, independientemente de su posición (puedes cambiarlo en `mpv.conf`):  
-  → **Audio:** `Japones`, `Ingles`, `Español`, etc.  
-  → **Subtitulos:** `Español`, `Latino`, `Ingles`, etc.
-
-<div align="center">
-
-# ✨MPV DESUKA (LITE)✨
+# ✨MPV DESUKA✨
 
 </div>
 
-Mi antigua version, actualizada con los cambios de la nueva.
+**mpv Desuka** is a custom mpv distribution based on AnimeJaNai, bundling several projects into a single, more accessible package. Made to watch anime in the best possible quality and comfort.
 
-## ¿Qué cambia?
+These projects range from shaders that upscale the image in real time, enhance sharpness and reduce artifacts, to extra tools that automatically organize screenshots, edit subtitles without leaving the player, plus DiscordRPC integration.
 
-- Usa **mpv** en lugar de **mpvnet** como base  
-- Incluye solo **Anime4K** (sin AnimeJaNai)  
-- Pesa **~120 MB** en lugar de más de **6 GB**  
-- Es **100 % estable**, sin *crasheos*  
-- También funciona en **Linux con Wine**
-- Para instalar, tan solo sigue los pasos 1 y 2
+All of this with a complete, modern interface that's more accessible than stock mpv or mpvnet. You can even customize the player's design and behavior to your liking.
 
-> 📝 *Las Keybinds y la configuración son las mismas.*
+> 📝 *Also suitable for movies and live-action series, but don't use the shaders there, eh.*
 
-## 🆕 Changelog (Pre-GitHub)
+<img width="2674" height="1383" alt="Screenshot" src="https://github.com/user-attachments/assets/5cd75896-288f-4925-b76c-2bd874ac11f9" />
 
-<details>
-  <summary><strong>MPVNET DESUKA V1.2 - 4/10/2025</strong></summary>
+## 📦 Downloads
 
-- Añadida una keybind faltante de mi anterior mpv
-</details>
+|          | Full portable (Windows / Linux (wine/proton)) | Patch (on AnimeJaNai v3.12.6) |
+| ---------- | ----------------------------------------------- | --------------------------- |
+| File  | [mpv-desuka-v2.0-ajn-v3.12.6-full.7z](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.6-full.7z)                                              | [mpv-desuka-v2.0-ajn-v3.12.6-patch.zip](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.6-patch.zip)                          |
+| Requires | nothing (base included)                          | [AJN v3.12.6](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6)                          |
 
-<details>
-  <summary><strong>MPVNET DESUKA V1.1 - 15/09/2025</strong></summary>
-
-- Añadida compatibilidad con los bordes redondeados de w11
-- Retocado diseño de los thumbnails
-</details>
-
-<details>
-  <summary><strong>🆕 MPVNET DESUKA V1 (RELEASE) - 25/08/2025</strong></summary>
-
-- MPVNET AnimeJaNai v3.2.0 (MPVNET v7.1.1.3-beta + AnimeJaNai V3 + VapourSynth R70 + etc)
-- ModernX 0.4.3 (actualizado)
-- Thumbfast Feb 4, 2025 (actualizado)
-- Se ha añadido el shader de AnimeJaNai V2 (la version buena), el mejor oversharpener.
-- Se ha migrado de mpv average a mpvnet.
-- Se han migrado TODAS las modificaciones anteriores a este nuevo mpvnet.
-- ModernX:
-  - Añadido boton de screenshot.
-  - Añadido boton de pinear ventana.
-  - Nuevos iconos para los botones.
-  - Nueva font.
-  - Nuevos efectos de hover.
-  - Nuevo diseño para los thumbnails.
-  - Añadida descripcion del capitulo o peso del archivo (este ultimo esta deshabilitado).
-  - Se ha añadido el nombre del chapter.
-  - Se ha mejorado el tamaño de la interfaz, textos y mensajes.
-  - Se ha arreglado el overlap ente Titulo y Descripcion.
-  - Se ha arreglado sin querer (un poco) la estabilidad del mpvnet con animejanai funcionando al pasar de ventana a fullscreen y al reves. Ahora ya no crashea.
-  - Se ha arreglado sin querer (un poco) la fluidez al avanzar/retroceder en el video cuando se usa el shader de animejanai.
-  - Se ha traducido la interfaz de mpvnet al español.
-- mpv.conf:
-  - Se han fusionado mis cambios con los de AnimeJaNai.
-  - Ahora se usa una GPU API y un proceso de renderizado mas eficiente.
-  - Existe la funcion "Watch later" que guarda por donde has dejado el video, para continuar desde el punto donde lo dejaste, pero lo he deshabilitado por defecto.
-- mpvnet.conf:
-  - No guarda el volumen de la anterior sesion.
-Nuevas keybinds importantes:
-  - ctrl+right_click:           abre un menu contextual con todos los ajustes.
-  - ctrl+E:                     abre el menu de animejanai.
-  - ctrl+J:                     AnimeJaNai status.
-  - C:                          abre el menu de mpvnet (porfa no toques nada o romperas el archivo de config 😭🙏🏻 y sera culpa tuya, no mia).
-  - S:                          Toma captura de pantalla.
-  - M:                          Mutea el video.
-  - ctrl+1, ctrl+2, ctrl+3:     inicia animejanai v2.
-  - shift+1, shift+2, shift+3:  inicia animejanai v3.
-  - ctrl+0:                     quita animejanai.
-  - 1 - 6:                      inicia anime4k.
-  - 0:                          quita anime4k.
-- DiscordRPC:
-  - Se ha cambiado la key de On/Off a 'D'.
-- Y seguramente mas cosas...
-</details>
-
-<details>
-  <summary><strong>MPV v5.1</strong></summary>
-
-- Varios fixes a las keybinds sobretodo.
-- Vuelta a la version antigua del Autoload, carga lo que ha de cargar. La nueva no es configurable y se lo traga todo.
-</details>
-
-<details>
-  <summary><strong>MPV v5</strong></summary>
-
-- Versión de MPV: 64-bit V3 2024-08 (la V3 tiene mejor rendimiento con shaders, en teoría).
-- Custom Config:
-  - input.conf:
-    - Eliminadas opciones peligrosas y configuradas combinaciones de teclas más seguras (a prueba de errores, evitando dañar el video accidentalmente al presionar una tecla incorrecta).
-    - Añadidas más opciones útiles y simplificadas otras:
-      - Avance por fotogramas.
-      - Avance/retroceso de 5 segundos arreglado, ahora es exacto.
-      - Los shaders de Anime4K son ahora más fáciles de usar.
-      - Funciones para ajustar subtítulos y audios en caso de desincronización.
-    - Compatibilidad con Linux
-  - mpv.conf:
-    - Mejora en la preferencia de idioma en subtítulos y audios.
-    - Ajustado tiempo de escondido de la interfaz y raton.
-    - Mejorado el estilo de los mensajes en pantalla.
-    - Ajustes varios en el estilo de la ventana.
-    - Opción para aumentar/disminuir el tamaño de los subtítulos (desactivada por defecto porque sobrescribe las fuentes de los subs).
-	- Archivo bastante toqueteado, creo que he quitado cosas innecesarias, he reordenado y he actualizado un par de cosas como lo de vo=GPU-Next y profile=high-quality
-- ModernX:
-  - Ahora se utiliza una rama más reciente con más funciones.
-  - Íconos redondeados.
-  - Efectos hover en los botones.
-  - Mejor degradado.
-  - Opción para mover los subtítulos al salir la interfaz (desactivada por defecto, lo que he hecho yo es más cómodo).
-  - Tamaño del título del archivo ajustado.
-  - Ahora, los botones de avanzar/retroceder del ratón cambian de capítulo.
-- ModernX personalizado:
-  - Ahora se parece más a la versión anterior.
-  - Lista subtítulos y audios al cambiar.
-  - Estilos de los mensajes en pantalla ajustados (más agradables).
-  - La interfaz (OSC) se desvanece en la pausa.
-  - Arreglada la función de los botones centrales.
-  - Efecto hover eliminado de elementos que no son botones.
-- Thumbfast:
-  - Se ha añadido Thumbfast a ModernX, ahora aparecerán miniaturas en la barra de tiempo como en YouTube.
-- Autoload:
-  - Nueva versión de Autoload.
-</details>
-
-## ☕ **APOYA MI TRABAJO**
-
-> Si te gusta mi trabajo y quieres darme las gracias, puedes invitarme a un café :D\
-> [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/elgamereduard)
-
----
-
-<div align="center">
-
-# ✨MPVNET DESUKA (EN)✨
-
-</div>
-
-**mpvnet desuka** is a custom build of mpvnet made to watch anime in the best possible quality and comfort.  
-It upscales to 4k the original image using real-time shaders, without losing any details in the background or textures, while eliminating the most noticeable artifacts that may be present. It also includes a modern interface and extra features, making it a complete and easy-to-use player, unlike the base mpv/mpvnet. 
-
-> 📝 *Also suitable for movies and series.*
-
-<img width="2674" height="1383" alt="Captura de pantalla (427)" src="https://github.com/user-attachments/assets/195fad87-b80a-42a7-88ba-d2e7e4601df4" />
-
-### 🎞️ Comparisons
-
-| Scenarios | Best Encode* vs AnimeJaNai V2 UC vs Anime4k Mode A (the sharpest ones) |
-|-|-|
-| Close-ups | [Link](https://slow.pics/c/Cb703Qla) |
-| Backgrounds and Textures | [Link](https://slow.pics/c/AR9TAsPZ) |
-
-> 📝 ***Best Encode:** The best encode available according to Sneedex and SeaDex.*  
-
-| Shaders | Extra Comparisons |
-|-|-|
-| Best Encode vs AnimeJaNai V3 C vs AnimeJaNai V2 UC vs Anime4k Mode A | [Link](https://slow.pics/c/XJtobDb0) |
-| Best Encode vs AnimeJaNai V3 C vs AnimeJaNai V3 Sharp SUC / UC / C vs AnimeJaNai V2 UC | [Link](https://slow.pics/c/3Cz5SCTY) |
-| Best Encode vs Anime4k Mode A vs AnimeJaNai V2 SUC vs AnimeJaNai V2 UC | [Link](https://slow.pics/c/QgO4Wf5i) |
-
-> 📝 *If you have a hard time seeing the differences between, for example, the 2nd and 4th, 5th... screenshots, use the Slider option.*  
-
-### My recommendation:  
-
-| Recommended Option | Shader and Model | Use cases |
-|-|-|-|
-| Option 1 | AnimeJaNai V2 UC | The sharpest, without being excessive (in my opinion, AnimeJaNai V2 C is too much). |
-| Option 2 | AnimeJaNai V3 Sharp C > UC > SUC | Recommended if you are more purist and want a good balance between sharpness and fidelity. |
-| Option 3 | AnimeJaNai V2 SUC > Anime4k | Recommended if you want more sharpness, but are limited by your GPU. (Both options blur the backgrounds a little, especially Anime4k). |
-| Option 4 | AnimeJaNai V3 C > UC > SUC | Recommended if you are really purist and only want to polish the image and remove all the artifacts that the encoding may have. |
+> 📝 Modifications made exclusively for [AnimeJaNai v3.12.6](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6). Don't use on another version; if AnimeJaNai updates, wait for the mpv Desuka update.
 
 ## 🧰 Installation
 
-> 🪟 **Made for Windows**  
-> 💻 *Although it also works on Linux using WINE or Proton.*
+1. You can install the full portable version, or download [v3.12.6 of AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6) in your favorite format (installer/portable) for your operating system (Windows/Linux), and apply the mpv Desuka patch on top, overwriting files.
 
-1. **Extract** the `mpvnet desuka` folder wherever you want.  
-   - Recommended: `C:\Program Files\mpvnet desuka` or `C:\APPs\mpvnet desuka` if you’re special like me.
+2. Once everything is in place, the first thing you should do is open `mpv desuka\AnimeJaNaiManager.exe` and go to the **Components** tab. There (or right away), if you have an NVIDIA GPU, a popup will ask you to install some dependencies; if not, it probably won't ask for anything, but if it asks, just install it.
 
-2. If you saved it in a different path:
-   - Go to `portable_config/script-opts/discord.conf`
-   - Edit the line: `binary_path=C:\Program Files\mpvnet desuka\mpv-discord.exe`
+3. After that, close it and you can launch mpv. Enjoy your anime! :D
 
-3. For **AMD GPUs**:
-   - Open `mpvnet desuka > ctrl+E > Global Settings`
-   - Change `Upscaling Backend` from `TensorRT` to `DirectML`
+4. Extra: check "[🧩 What's included? > Custom Config · Settings](#custom-config--settings)" to enable extra features like "watch later" and "saving volume between sessions", or customize the "automatic track loading order". You can also read the rest of the section to learn more about each mpv Desuka piece and customize them.
 
-4. In **NVIDIA GPUs RTX**:
-   - The first time you load any **AnimeJaNai** model, a terminal window will pop up. Don’t panic, the engine is creating a `.engine` profile for your PC.
-   
-- Keep in mind AnimeJaNai is heavy: every time you enable it, it’ll take a few seconds to apply.  
-  Pause the video before switching models, and do not maximize nor enter full screen while the shader is still loading.
+## 🧩 What's included?
 
-- The AnimeJaNai build of mpvnet is very "sensitive", so treat it with care.  
-  If it’s doing something like loading a model or fading the interface, wait until it finishes before doing something else like seeking backward/forward.
+### [AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai) · Base
 
-5. Now it’s time to learn the **keybinds** so you can actually fully use it :)  
-Also check the **changelog** (very interesting!) and the **documentation** + the documentation of what's included if you want to know more.
+> **Version:** v3.12.6  
 
-### 🧯 Troubleshooting
+Modified version of the mpv/mpvnet players by AnimeJaNai.
 
-- If AnimeJaNai doesn’t work (no load or no visible effect):  
-  ➝ Delete all `.engine` files in `mpvnet desuka/animejanai/onnx` (only for NVIDIA RTX GPUs).
+<details><summary> ➡️ Click to expand ⬅️ </summary>
 
-- If mpvnet or the interface freezes:  
-  ➝ Open Task Manager and kill the mpvnet and mpv-discord.exe processes.  
+#### ⚙️ Some important details
 
-## 📖 Documentation
+- AnimeJaNai includes its own updater, but it's disabled by default, as it would overwrite some of our changes, and if the app structure changes again in the future, everything would break. I keep a config file so advanced users who want to tinker can do so.
 
-### 🔧 Recommended Requirements
+  - At: `mpv desuka\portable_config\script-opts\animejanai_update.conf`
 
-- **AnimeJaNai**:
+---
 
-| Model | GPU |
-|-|-|
-| Compact (C) | RTX 4090 |
-| Ultra Compact (UC) | RTX 3080 |
-| Super Ultra Compact (SUC) | RTX 3060 |
+</details>
 
-- **Anime4K** *(lighter)*:
+### [AnimeJaNai V2, V3.1 & SD V1](https://github.com/the-database/mpv-upscale-2x_animejanai) · ONNX Shader
 
-| Your Screen Resolution | Mode | GPU |
-|-|-|-|
-| 4K | Any Mode | Mid-high to high-end GPU |
-| 1080p | Any Mode | Mid-low to mid-range GPU |
+> **Source:** V2 included from [2x_AnimeJaNai_V2_ModelsOnly.zip](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/download/2.0.0/2x_AnimeJaNai_V2_ModelsOnly.zip) (AJN v2.0.0). AJN no longer distributes them and we keep them here.  
+> **Version:** V2, V3.1 and SD V1  
 
-### 🧩 What's included?
+Neural-network shaders. These are models specifically trained to upscale anime to 4K in real time, while you watch. The highest-quality option: they clean artifacts, recover detail and refine line art, at the cost of needing more GPU power.
 
-| | Tipo | Descripción |
-|-|-|-|
-| [**AnimeJaNai V2 & V3**](https://github.com/the-database/mpv-upscale-2x_animejanai) | Shader ONNX | Remasters the image to 4K, drastically increasing the level of detail and sharpness while removing artifacts, but in some cases it may look strange in scenes with blur or chromatic aberration. V3: Recommended for purists. Remasters the image to 4K, maintaining all the details, fixing the line art, removing jagged edges and other artifacts that may be present, while preserving the original effects of blur, dithering, chromatic aberration... Although it's hard to see the difference. On the other hand, the Sharp version offers the same thing, but with a little more sharpness. |
-| [**Anime4K**](https://github.com/h5mcbox/anime4k) | Shader GLSL | Sharpens and removes artifacts, but softens the image a lot, losing some background and texture details. |
-| [**autoload**](https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua) | Script | Automatically loads all video files in the folder into the playlist. |
-| [**modernX**](https://github.com/zydezu/ModernX) | Script | Modern mpvnet interface with custom modifications. *(Using the most maintained branch.)* |
-| [**thumbfast**](https://github.com/po5/thumbfast) | Script | Displays thumbnails on the progress bar, just like YouTube. *(Using a previous commit to fix a bug.)* |
-| [**DiscordRPC**](https://github.com/tnychn/mpv-discord) | Script |  Discord Rich Presence integration. |
-| **Custom Config** | Configuración | Custom player behavior, through modifications to: mpv.conf, mpvnet.conf, input.conf, animejanai.conf, and script-opts. Sources: [Ref1](https://github.com/the-database/mpv-upscale-2x_animejanai) · [Ref2](https://github.com/Tsubajashi/mpv-settings) |
-| [**mpvnet**](https://github.com/the-database/mpv-upscale-2x_animejanai) | Base player | AnimeJaNai modified version of mpvnet. |
+<details><summary> ➡️ Click to expand ⬅️ </summary>
 
-### ⌨️ Keybinds
+#### ⚙️ Some important details
 
-- `Right Click`, `Space` ➝ Pause  
-- `Ctrl + Right Click` ➝ Opens contextual menu with all settings  
-- `Ctrl + E` ➝ Opens AnimeJaNai menu  
-- `Ctrl + J` ➝ Shows which AnimeJaNai model is active  
-- `C` ➝ Opens mpvnet menu *(please don’t mess around or you might break the config 😭🙏🏻 and it’ll be your fault, not mine)*  
-- `Ctrl + 1 / 2 / 3` ➝ Enable AnimeJaNai V2 (C / UC / SUC)
-- `Ctrl + 4 / 5 / 6` ➝ Enable AnimeJaNai V3 Sharp (C / UC / SUC)
-- `Ctrl + 7 / 8` ➝ Empty AnimeJaNai profiles, in case you want to chain several models into a new profile from the AnimeJaNai menu.
-- `Ctrl + 7` ➝ Enable AnimeJaNai V1 SD Beta  
-- `Shift + 1 / 2 / 3` ➝ Enable AnimeJaNai V3 (C / UC / SUC)  
-- `Ctrl + 0` ➝ Disable AnimeJaNai  
-- `1–6` ➝ Enable different Anime4K modes  
-- `0` ➝ Disable Anime4K  
-- `D` ➝ Toggle Discord Rich Presence  
-- `S` ➝ Take screenshots from the player  
-- `Up` ➝ Volume +2  
-- `Down` ➝ Volume −2  
-- `Shift + Up` ➝ Volume +50  
-- `Shift + Down` ➝ Volume −50  
-- `Right` ➝ Jump +5 seconds  
-- `Left` ➝ Jump −5 seconds  
-- `Ctrl + Right` ➝ Jump +85 seconds  
-- `Ctrl + Left` ➝ Jump −85 seconds
-- `Shift + Right` ➝ Frame-step forward  
-- `Shift + Left` ➝ Frame-step backward  
+**V2:** Remasters the image to 4K, drastically increasing sharpness and detail while removing artifacts, but in some cases it can look odd in scenes with blur or chromatic aberration.  
 
-> 📝 *You technically can use AnimeJaNai and Anime4K together, but that’s ilegal. Don’t.*
+**V3.1:** Recommended for purists. Remasters the image to 4K keeping every detail, fixing line art, removing jagged edges and other artifacts it may have, while preserving the original blur effects and chromatic aberration. Although the difference is hard to appreciate in the Standard variant, luckily it includes a Sharp variant (enabled by default) that offers the same with a bit more sharpness.  
 
-### ⚙️ Additional Notes
+**SD V1:** Same as V2, but designed for retro anime (old, sub-1080p). Includes an optional extra component called "Temporal Fix", which cleans artifacts typical of old anime so they don't contaminate the upscale.
 
-- Saving the current **volume level** for the next session is disabled by default.  
-  → To enable it, open `mpvnet.conf` and change `remember-volume=no` to `yes`.  
+https://github.com/user-attachments/assets/13f05267-cd61-4de9-ad7f-ce8030102465
 
-- The **“watch later”** feature is disabled by default.  
-  → To enable it, open `mpv.conf`, change `resume-playback=no` to `yes` and uncomment `watch-later-options=start`.
+  - The SD V1 model now has 3 profiles (Retro SD V1 Quality/Balanced/Performance):
+    - **Retro SD V1 Quality:**  applies Temporal Fix on the upscaled frame.
+    - **Retro SD V1 Balanced:**  applies it before upscaling, at original resolution.
+    - **Retro SD V1 Performance:**  doesn't use it.
 
-- Some buttons in the interface have **dual functions**:  
-  → **Right Click** = primary action  
+- The V3 model variants live together in the default profiles ("Default Profiles"). If you want to use the Standard variant, open the AnimeJaNai Manager and in its profiles, change the **Model Preset** button from `Sharp` to `Standard`.
+
+---
+
+</details>
+
+### [**Anime4K**](https://github.com/bloc97/Anime4K) · GLSL Shader
+
+> **Version:** v4.0.1  
+
+Lightweight shaders combining classic filters with small neural networks. They clean artifacts and upscale the image in real time, without needing powerful hardware. In return, they tend to smooth the image and may lose background and texture detail.
+
+### **ModernX** · Script
+
+> **Source:** [Fork](https://github.com/zydezu/ModernX) most maintained as the base today  
+> **Version:** ([739a201](https://github.com/zydezu/ModernX/commit/739a201b15547cccf39cd37cd2e6b32d0ab623e3) · Jul 25, 2026) + Desuka modifications  
+
+Modern interface for mpv, with LOTS of custom modifications.
+
+[ModernX Demo.webm](https://github.com/user-attachments/assets/62ef7985-2fb5-4f2a-93ca-3e86ef8f28c4)
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Differences from the base version
+
+- **Menus**
+
+  - Added button in the top-left corner that opens an advanced menu with every function and option of the player
+
+  - The advanced menu also includes mpv Desuka's own actions, like:
+    - Access to Anime4K modes.
+    - Enable/Disable Discord Rich Presence for the session.
+    - Check for mpv Desuka updates.
+    - Direct link to the releases page.
+
+  - Now the subs/audio/video buttons drop down a menu where you can directly pick the track you want.
+
+  - When tracks have neither name nor language associated, it shows e.g.: Audio track 1, Video track 1...
+
+  - New menu to pick shaders (AnimeJaNai and Anime4K). With empty AnimeJaNai profiles hidden until you rename them when you modify them.
+
+  - Menus support submenus, scrolling support and closing by clicking outside of them.
+
+  - And their appearance is customizable too.
+
+- **New buttons**
+
+  - Video track selector (useful if a single file has SDR/HDR versions) with tooltip.
+  - Shader selector, with a tooltip showing the shader or shader combination in use.
+  - Shortcut to the new `quick_subtitle_edit.lua` to edit subtitles from the player (yes, no joke, more details below).
+
+- I've added tooltips to the audio button too.
+
+- I've readjusted the height between the buttons and the progress bar, so tooltips fit and don't overlap the time or the chapters.
+
+- Now tooltips stay fixed, pinned to the button, instead of moving with the mouse (better accessibility and optimization).
+
+- **Modern, unified notifications**
+
+  - A single notification system for the whole interface. "Messages" from commands, buttons and scripts now use the same channel, preventing texts from piling on top of each other. Now almost everything uses a modern notification card instead of printing text on screen.
+
+  - Each notification uses a color according to its category (info, success, warning, error).
+
+  <img width="3132" height="370" alt="image" src="https://github.com/user-attachments/assets/69f33d45-6941-4aef-9c2e-f58e2dfac4fa" />
+
+  - The notification style is fully customizable.
+
+  <img width="3132" height="228" alt="image" src="https://github.com/user-attachments/assets/7f2809ea-48f7-4272-92a6-c27a89482a23" />
+
+- **Animations for everything, like in modern apps!**
+
+  - Buttons no longer resize nor show their glow effect instantly: now they use quick, smooth transitions.
+
+  - Window buttons now have a new colored glow background on mouse hover (visual preference and better accessibility).
+
+  - Menus have a fade-in and fade-out animation, matching their position.
+
+  - Notifications also have a fade-in and fade-out animation, without repeating when notifications are already on screen.
+
+  - And you can edit the animations' behavior.
+
+- The interface is now also visible when idle, with no video playing, like in any other player. Before, with the interface hidden, you couldn't close the window and could only do it from the taskbar.
+
+- Updated the base script, which includes again:
+  - Various minor bugfixes.
+  - New progress bar style (YouTube-style chapters).
+
+- New dynamic volume bar with contextual icons and customizable position.
+
+- New dynamic progress bar with contextual icons and customizable position.
+
+- Option to hide the filename extension, enabled by default.
+
+- Interface fully translated to Spanish.
+
+- **Language flags** in tooltips, menus and notifications!
+  - 72 languages covered, including Spanish regional ones and some from other countries.
+  - Now you can choose how to identify track languages.
+    - **Flags:**  `[es]` → 🇪🇸, `[en]` → 🇬🇧, `[es-419]` → 🇲🇽.
+    - **Language name:**  Spanish, English, Latin American Spanish, etc. (only available in Spanish and English).
+    - **Code:**  `[es]`, `[en]`, `[es-419]`, etc.
+
+- **Customization!** Customize the interface to your liking by editing everything mentioned above in `mpv desuka\portable_config\script-opts\modernx.conf`
+
+- Bug fixes and optimizations:
+  - Optimized how the interface lifetime is calculated. Before, when paused, it could freeze mid fade-out, which could occasionally freeze the whole app.
+
+  - Fixed the bug where the interface stayed visible when paused instead of fading out as it should.
+
+  - On-demand thumbnail generation, which could otherwise contribute to overloading the interface with useless requests.
+
+#### ⚙️ Some important details
+
+- Some interface buttons have **two functions**:  
+  → **Right Click** = main action  
   → **Left Click** = alternate action
 
-- Audio and subtitle tracks will load automatically in this order, regardless of their position (you can change it in `mpv.conf`):  
+---
+
+</details>
+
+### [**Thumbfast**](https://github.com/po5/thumbfast) · Script
+
+> **Version:** ([0f711de](https://github.com/po5/thumbfast/commit/0f711de3138c9bd6718209d819ac54022c23ded2) · Jun 28, 2026) + Desuka modifications  
+
+Shows thumbnails on the progress bar, like YouTube.  
+In my version I fixed the infamous "ERROR! cannot create mpv subprocess" error, this time for real.
+
+### **Custom Screenshots Folder** · Script
+
+> **Source:** Own mix of [customscreenshot.lua](https://github.com/jonniek/mpv-scripts/blob/master/customscreenshot.lua) and [screenshotfolder.lua](https://github.com/zydezu/mpvconfig/blob/main/scripts/screenshotfolder.lua)  
+> **Version:** last ([bc8bfe2](https://github.com/jonniek/mpv-scripts/commit/bc8bfe265cc45e51152acf885f7715339843dca7) · Apr 6, 2019) + ([f9b38cf](https://github.com/zydezu/mpvconfig/commit/f9b38cf6b55755ee27ff9f879cd44bb36798e65c) · Jul 10, 2026) + Desuka modifications  
+
+Takes screenshots organized by series and season, as you choose.
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Some important details
+
+- Screenshots organized by series and season, according to the chosen mode.
+  - By series: `<Screenshot folder> / <Series> / <Series> (N).png`
+
+    - E.g.: `mpv screenshots / Jujutsu Kaisen / Jujutsu Kaisen (1).png`
+
+  - By season: `<Screenshot folder> / <Series> / <Series> <Season> / <Series> <Season> (N).png`
+
+    - E.g.: `mpv screenshots / Jujutsu Kaisen / Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen / Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen (1).png`
+
+  - The script comes preconfigured to work directly with my library structure, organized with my other project [AniListRenamer-for-Shoko](https://github.com/AlwaysBorderRadius/AniListRenamer-for-Shoko):
+
+    ```
+    📁 Jujutsu Kaisen\
+    ├──📁 Jujutsu Kaisen\
+    │   ├──🎞️ Jujutsu Kaisen - 01 - Ryomen Sukuna.mkv
+    │   └──🎞️ Jujutsu Kaisen - 02 - Por mí.mkv
+    ├──📁 Jujutsu Kaisen 2nd Season\
+    │   ├──🎞️ Jujutsu Kaisen 2nd Season - 01 - El tesoro escondido (1).mkv
+    │   └──🎞️ Jujutsu Kaisen 2nd Season - 02 - El tesoro escondido (2).mkv
+    └──📁 Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen\
+        ├──🎞️ Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen - 01 - Ejecución.mkv
+        └──🎞️ Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen - 02 - Otra vez.mkv
+    ```
+
+    It reads the series folder name to identify the series, and the season folder to identify the season.
+
+  - It also includes compatibility with generic names, typical of downloaded anime, like:
+
+    - `[sam] Vinland Saga [BD 1080p FLAC]\[sam] Vinland Saga - 01 [BD 1080p FLAC] [B78ACE46].mkv`
+    - `[Foxtrot] Vinland Saga S2 [BD 1080p]\[Foxtrot] Vinland Saga - S02E01 [BD 1080p].mkv`
+
+    But these rules come disabled by default. To enable them:
+
+    - Open `mpv desuka\portable_config\scripts\custom_screenshot_folder.lua`
+    - Look for the `custom_rules` table on line 168.
+    - Each block is a rule, and above each one there's a comment with an example showing which case it's for. Each block has an `enabled` key to turn the rule on or off (the first matching active rule wins).
+
+  - And if none of them is useful in your case, feed the script to your AI and ask it to make you a new rule.
+
+- If no rule can identify the series, or the video has no containing folder, the screenshot goes to a generic folder called `_unmatched`, where all unclassified screenshots go (`mpv screenshots / _unmatched / <Filename> (N).ext`).
+  - You can change the folder name in `mpv desuka\portable_config\script-opts\custom_screenshot_folder.conf` by changing the value of `quarantine_name=_unmatched`.
+
+- With Ctrl+S and the interface button, you take a screenshot of the video without subtitles at native resolution, and with S you capture the whole window including visible subtitles and interface, like a screenshot.
+
+- Notifications in Spanish and English.
+
+- Screenshots go to `mpv screenshots` inside your Pictures folder by default.
+
+- Compatible with the native Pictures folder location on both Windows and Linux. It even works with relocated custom folders.
+
+---
+
+</details>
+
+### **Quick Subtitle Edit** · Script
+
+> **Source:** Own script  
+
+Real-time subtitle editor! Right from the player!
+
+[Quick Subtitle Edit Demo.webm](https://github.com/user-attachments/assets/d96072f8-10e9-40c3-830e-fca1f4f00339)
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Some important details
+
+- It has two usage modes:
+  - **Native mode:**  (pencil button/Ctrl+Z) renders subtitles exactly as you see them on screen. Respects sizes, styles and fonts, even embedded ones, and even simple signs (like Crunchyroll subs and other fansubs), but don't use it on karaokes or very professional signs (as with very talented fansubs).
+  - **OSD mode:**  (left-click the button/Ctrl+Shift+Z) shows subtitles in the OSD, i.e. written on screen. Useful to edit more complex subtitles that can't be properly rendered in native mode yet.
+
+- Supports scenes with multiple lines at once. You can jump between them and edit them all at the same time, keeping changes visible and saving them all when you're done.
+
+- It has safeguards that instantly pause the video, prevent showing the interface mid-edit and block dangerous keys while you edit.
+
+- It also uses the new notifications to show loading and success messages.
+
+- It includes a keybind legend for editing.
+
+- Supports Latin script (includes ñ, accented vowels, ü, ¿¡), numbers and ES/US keyboard symbols.
+
+- Interprets line breaks and supports holding keys down, from letters to arrow keys.
+
+- It works by extracting the sub track and the on-screen fonts from the mkv (if you don't have them installed) to render authentically, loading them into the video without you noticing. If there are several lines, it creates files with the other lines to use as masks. At the end, all temporary files are automatically deleted and only the edited subtitle is kept (if you didn't edit anything, it gets deleted too).
+
+---
+
+</details>
+
+### [**Autoload**](https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua) · Script
+
+> **Version:** [867990d](https://github.com/mpv-player/mpv/commit/867990d949e9ad99406e0f26e5528e95046b30a7) · Oct 15, 2026  
+
+Automatically loads every video file in the folder into the playlist.
+
+### [**DiscordRPC**](https://github.com/tnychn/mpv-discord) · Script
+
+> **Version:** first and last (9224b11 · Oct 12, 2024, archived repo, no more updates) + Desuka modifications  
+
+Discord Rich Presence integration. *(integrated with ModernX)*
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Differences from the base version
+
+- Silent autostart: no more spamming every time you start a video.
+
+- Uses the new notifications.
+
+- Unique socket per instance: every new window you open will show in your Discord status and won't silently fail.
+
+- Now the path to the .exe is portable, so you won't have to configure anything to use it.
+
+---
+
+</details>
+
+### **Update Checker** · Script
+
+> **Source:** Own script  
+
+mpv Desuka update checker.
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Some important details
+
+- Checks for updates on every start (can be turned on/off) and only notifies if it detects a newer version.
+
+- Configurable (on/off and more) from `mpv desuka\portable_config\script-opts\update_checker.conf`.
+
+- Manual check via `Alt+U` or from the advanced menu (Desuka > Check Updates), with animated indicator while it runs.
+
+- Notifications in Spanish and English.
+
+---
+
+</details>
+
+### Custom Config · Settings
+
+> **Source:** AnimeJaNai handles technical configuration automatically + Desuka behavior modifications.  
+
+Custom player behavior, through modifications to: `mpv.conf`, `mpvnet.conf`, `input.conf` and `animejanai.conf`.
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+#### ⚙️ Some important details
+
+- Saving the current **volume level** between sessions is disabled by default.  
+  → To enable it, open `mpv desuka\portable_config\mpvnet.conf` and change `remember-volume=no` to `yes`.
+
+- The **"watch later"** feature is also disabled by default.  
+  → To enable it, open `mpv desuka\portable_config\mpv.conf`, change `resume-playback=no` to `yes` and uncomment `watch-later-options=start`.
+
+- Audio and subtitle tracks will load automatically in this order, regardless of their position (you can change it in `mpv desuka\portable_config\mpv.conf`):  
   → **Audio:** `Japanese`, `English`, `Spanish`, etc.  
-  → **Subtitles:** `Spanish`, `Latin Spanish`, `English`, etc.
+  → **Subtitles:** `Spanish`, `Latin American`, `English`, etc.
 
-- You may want to change the language (of just few words) from `Spanish` to `English`:
-   → Go to `script-opts/modernx.conf` and add/change `language=es` to `en`.
+---
 
-<div align="center">
-	
-# ✨MPV DESUKA (LITE)✨
-
-</div>
-
-My older build, updated with the latest changes.
-
-## What’s different?
-
-- Uses **mpv** instead of **mpvnet** as the base  
-- Includes only **Anime4K** (no AnimeJaNai)  
-- Size reduced to **~120 MB** instead of **6 GB+**  
-- **100 % stable**, no crashes  
-- Also works on **Linux with Wine**
-- To install it, just follow steps 1 and 2
-
-> 📝 *Keybinds and configuration are the same.*
-
-## 🆕 Changelog (Pre-GitHub)
-
-<details>
-  <summary><strong>MPVNET DESUKA V1.2 - 4/10/2025</strong></summary>
-
-- Added a missing keybind from my previous mpv setup.
 </details>
 
-<details>
-  <summary><strong>MPVNET DESUKA V1.1 - 15/09/2025</strong></summary>
+## 🎞️ Shader Comparisons
 
-- Added compatibility with Windows 11 rounded corners.  
-- Tweaked thumbnail design.
+[Best encode vs AnimeJaNai V3.1 & V2 vs Anime4K](https://slow.pics/s/BOdM6ZwS)
+
+> 📝 ***Best Encode:** The best encode that exists, according to Sneedex and SeaDex. I use the best version of the anime that exists so you can see the difference the shaders make, even though it's the best downloadable version.*  
+
+> 📝 *I recommend using the Slider option, at the very bottom.*  
+
+> 📝 *Pay special attention to backgrounds, close-ups and line art.*  
+
+| Shaders | Sharpness | New artifacts introduced | Power required | Notes |
+|-|-|-|-|-|
+| AnimeJaNai Quality V2 | ★★★★★ | ★★★★ | ★★★★★ | The sharpest, but too much. It can generate many artifacts. |
+| AnimeJaNai Balanced V2 | ★★★★ | ★★ | ★★★★ | The best balance between sharpness and artifacts, in my opinion. In motion you don't notice them, only glued to the screen with the frame paused. I recommend it if you watch anime at some distance and for big 4K screens. |
+| AnimeJaNai Performance V2 | ★★★⯪ | ★ | ★★★ | Not as perfect on backgrounds and textures as Balanced V2, but keeps a good balance. |
+| Anime4K Mode A | ★★★ | ★★★★★ | ☆ | Very sharp at zero power cost, but in exchange for a huge loss of detail in textures, backgrounds and sometimes irregular line art. |
+| AnimeJaNai Balanced V3.1 (Sharp) | ★★ | ☆ | ★★★★ | The best balance between fidelity and sharpness. I recommend it as an alternative to Balanced V2. |
+| AnimeJaNai Performance V3.1 (Sharp) | ★ | ☆ | ★★★ | — |
+| AnimeJaNai Balanced V3.1 (Standard) | ☆ | ☆ | ★★★★ | — |
+| AnimeJaNai Performance V3.1 (Standard) | ☆ | ☆ | ★★★ | — |
+
+> 📝 *More ★ = more sharpness / more artifacts / more power. ☆ = none.*
+
+> 📝 *AnimeJaNai V3.1 (Standard) variants don't improve sharpness; their job is to remove any artifacts the image may have.*
+
+> 📝 *My favorites are AnimeJaNai Balanced V2 and AnimeJaNai Balanced V3.1 (Sharp). If your GPU limits you, drop to their Performance versions, and if even then you can't, Anime4K is always there.*
+
+> 📝 *Real power needs depend on your screen resolution: a less powerful GPU is enough at lower resolutions.*
+
+## ⌨️ Keybinds
+
+> 📝 *Everything can be done from the interface.*
+
+<details><summary>Click to expand</summary>
+
+- `Right Click`, `Space` ➝ Pause  
+- `↑` ➝ Volume up (+2)  
+- `↓` ➝ Volume down (−2)  
+- `Ctrl + ↑` ➝ Volume up (+10).
+- `Ctrl + ↓` ➝ Volume down (−10).
+- `Ctrl + Alt + ↑` ➝ Volume up (+50).
+- `Ctrl + Alt + ↓` ➝ Volume down (−50).
+- `→` ➝ Jump +5 seconds  
+- `←` ➝ Jump −5 seconds  
+- `Ctrl + →` ➝ Jump +85 seconds  
+- `Ctrl + ←` ➝ Jump −85 seconds
+- `Shift + →` ➝ Frame-step forward  
+- `Shift + ←` ➝ Frame-step backward
+- `1–6` ➝ Enable the different Anime4K modes  
+- `0` ➝ Disable Anime4K  
+- `Alt + 1 / 2 / 3` ➝ Enable AnimeJaNai V3.1 (Quality (Balanced) / Balanced / Performance) - Sharp variant enabled by default.
+- `Ctrl + 1 / 2 / 3` ➝ Enable AnimeJaNai V2 (Quality / Balanced / Performance).
+- `Ctrl + 4 / 5 / 6` ➝ Enable AnimeJaNai V1 SD for retro anime (Quality / Balanced / Performance).
+- `Ctrl + 0` ➝ Disable AnimeJaNai
+- `Ctrl + E` ➝ Open the AnimeJaNai menu  
+- `Ctrl + J` ➝ Show which AnimeJaNai model is active  
+- `D` ➝ Toggle Discord Rich Presence for the session.  
+- `Ctrl + S` ➝ Take a screenshot of the video without subtitles, at native resolution.
+- `S` ➝ Take a screenshot of the whole window (if subtitles or interface are visible, they're captured too, like a screenshot).
+- `Ctrl + Z` ➝ Start the subtitle editor.
+- `Ctrl + Shift + Z` ➝ Start the subtitle editor in OSD mode.
+- `Alt + U` ➝ Check for mpv Desuka updates.
+- `Ctrl + Right Click` ➝ Open the contextual menu with all settings
+- `C` ➝ Open the mpvnet menu *(please don't touch anything or you might break the config 😭🙏🏻 and it'll be your fault, not mine)*
+
+> 📝 *AnimeJaNai and Anime4K can be used together, but it's asking for trouble, better don't do it.*
+
 </details>
 
-<details>
-  <summary><strong>🆕 MPVNET DESUKA V1 (RELEASE) - 25/08/2025</strong></summary>
+## 🗺️ Roadmap
 
-- MPVNET AnimeJaNai v3.2.0 (MPVNET v7.1.1.3-beta + AnimeJaNai V3 + VapourSynth R70 + etc)  
-- ModernX 0.4.3 (updated)  
-- Thumbfast Feb 4, 2025 (updated)  
-- Added AnimeJaNai V2 shader (the good one).  
-- Migrated from mpv average to mpvnet.  
-- Migrated all previous modifications.
-- ModernX:
-	- Added screenshot button.  
-	- Added pin window button.  
-	- New icons, font, and hover effects.  
-	- Redesigned thumbnails.  
-	- Added chapter name display.  
-	- Improved UI scale, text, and messages.  
-	- Fixed overlap between title and description.  
-	- Accidentally fixed (a little bit) AnimeJaNai stability issues when switching fullscreen.  
-	- Accidentally improved (a little bit) seek smoothness with AnimeJaNai enabled.  
-	- Translated mpvnet UI into Spanish.
- - mpv.conf:
-	- Merged my changes with AnimeJaNai.  
-	- More efficient GPU API and rendering process.  
-	- “Watch later” feature exists but is disabled by default.
- - mpvnet.conf:
-	- Doesn’t save previous session volume.
- - New keybinds:
-	- `Ctrl + Right Click` ➝ Context menu  
-	- `Ctrl + E` ➝ AnimeJaNai menu  
-	- `Ctrl + J` ➝ AnimeJaNai status  
-	- `C` ➝ mpvnet menu (don’t break things 😭)  
-	- `S` ➝ Screenshot  
-	- `M` ➝ Mute  
-	- `Ctrl + 1,2,3` ➝ AnimeJaNai V2  
-	- `Shift + 1,2,3` ➝ AnimeJaNai V3  
-	- `Ctrl + 0` ➝ Disable AnimeJaNai  
-	- `1–6` ➝ Anime4K  
-	- `0` ➝ Disable Anime4K
- - DiscordRPC:
-	- Toggled with `D`.
-</details>
-
-<details>
-  <summary><strong>MPV v5.1</strong></summary>
-
-- Various keybind fixes.  
-- Reverted to old Autoload version (the new one is not configurable and loads everything).
-</details>
-
-<details>
-  <summary><strong>MPV v5</strong></summary>
-
-- MPV 64-bit V3 (2024-08) — better shader performance in theory.  
-- Safer, cleaner `input.conf` with better keybinds.  
-- Improved subtitle/audio language preference and UI behavior.  
-- Updated ModernX branch with hover effects, rounded icons, gradient, and more.  
-- Added Thumbfast for YouTube-like thumbnails.  
-- Other tweaks and cleanup.
-</details>
+Future ideas: [ROADMAP.md](ROADMAP.md).
+Have an idea to keep improving mpv Desuka? Let me know in an issue.
 
 ## ☕ **SUPPORT MY WORK**
 
 > If you like my work and want to say thank you, you can buy me a coffee :D\
 > [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/elgamereduard)
-
----
-
-<div align="center">
-
-### 🇪🇸 MADE IN (S)PAIN 🇪🇸
-
-</div>

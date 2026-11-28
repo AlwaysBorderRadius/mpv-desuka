@@ -1,5 +1,5 @@
 -- update_checker.lua
--- Startup update check against mpvnet desuka GitHub releases/latest.
+-- Startup update check against mpv Desuka GitHub releases/latest.
 -- Async fetch + short curl timeouts so a slow network can't freeze the OSD.
 -- Manual: script-message-to update_checker check-for-update
 
@@ -10,8 +10,8 @@ local options = require 'mp.options'
 
 local o = {
     check_on_startup = true,
-    repo = "AlwaysBorderRadius/mpvnet-desuka",
-    current_version = "1.2",
+    repo = "AlwaysBorderRadius/mpv-desuka",
+    current_version = "", -- single source is update_checker.conf; empty = misconfigured
     startup_delay = 5,
     curl_max_time = 10,
     curl_connect_timeout = 5,
@@ -38,7 +38,8 @@ local function read_modernx_language()
         local v = line:match("^%s*language%s*=%s*(%S+)")
         if v ~= nil then lang = v:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1") end
     end
-    return lang
+    lang = lang:match("^%s*(.-)%s*$") or "en" -- accept "ES" or padded values
+    return lang:lower()
 end
 local mo = { language = read_modernx_language() }
 
@@ -46,17 +47,19 @@ local mo = { language = read_modernx_language() }
 local STRINGS = {
     en = {
         no_network = "Could not check for mpv Desuka updates (no network or no curl).",
-        update_available = "New mpv Desuka update available: %s (current: %s)",
+        update_available = "New mpv Desuka update available: %s (current: %s). See Menu > Desuka",
         up_to_date = "mpv Desuka is up to date (%s).",
         local_newer = "Local mpv Desuka version (%s) is newer than published (%s).",
         checking = "Searching for mpv Desuka updates...",
+        unknown_version = "Cannot check for updates: empty current_version in update_checker.conf.",
     },
     es = {
         no_network = "No se pudo comprobar la actualización de mpv Desuka (sin red o sin curl).",
-        update_available = "Nueva actualización de mpv Desuka disponible: %s (actual: %s)",
+        update_available = "Nueva actualización de mpv Desuka disponible: %s (actual: %s). Ver en menú > Desuka",
         up_to_date = "mpv Desuka está actualizado (%s).",
         local_newer = "Versión local de mpv Desuka (%s) más reciente que la publicada (%s).",
         checking = "Buscando actualización de mpv Desuka...",
+        unknown_version = "No se puede comprobar: current_version vacío en update_checker.conf.",
     },
 }
 
@@ -67,6 +70,9 @@ local function t(key, a, b)
     if b == nil then return string.format(fmt, a) end
     return string.format(fmt, a, b)
 end
+
+-- Empty current_version means misconfigured, never fake it.
+local version_known = true
 
 -- Clamp user opts to safe defaults.
 local function validate_user_opts()
@@ -80,11 +86,17 @@ local function validate_user_opts()
     end
     if type(o.repo) ~= "string" or o.repo == "" then
         msg.warn("update-checker: bad repo, using default")
-        o.repo = "AlwaysBorderRadius/mpvnet-desuka"
+        o.repo = "AlwaysBorderRadius/mpv-desuka"
     end
-    if type(o.current_version) ~= "string" or o.current_version == "" then
-        msg.warn("update-checker: bad current_version, using 1.2")
-        o.current_version = "1.2"
+    -- No invented fallback: fail loudly on empty version.
+    if type(o.current_version) ~= "string" then
+        msg.error("update-checker: bad current_version type, disabling check")
+        o.current_version = ""
+    end
+    o.current_version = o.current_version:match("^%s*(.-)%s*$") or "" -- trim, spaces-only counts as empty
+    version_known = o.current_version ~= ""
+    if not version_known then
+        msg.error("update-checker: empty current_version in update_checker.conf, disabling check")
     end
     local delay = tonumber(o.startup_delay)
     if delay == nil then
@@ -120,7 +132,7 @@ local function validate_user_opts()
         msg.warn("update-checker: connect timeout above max time, clamping")
         o.curl_connect_timeout = o.curl_max_time
     end
-    if mo.language ~= "en" and mo.language ~= "es" then -- >>> EDIT Desuka <<<
+    if mo.language ~= "en" and mo.language ~= "es" then
         msg.warn("update-checker: bad language, using en")
         mo.language = "en"
     end
@@ -180,7 +192,7 @@ local function fetch_latest_async(cb)
         "curl", "-sSL",
         "--max-time", tostring(o.curl_max_time),
         "--connect-timeout", tostring(o.curl_connect_timeout),
-        "--user-agent", "mpvnet-desuka-update-checker",
+        "--user-agent", "mpv-desuka-update-checker",
         api_url,
     }
     msg.verbose("update-checker: curl " .. table.concat(args, " "))
@@ -242,7 +254,7 @@ local function fetch_latest_async(cb)
 end
 
 -- Main check. Manual=true forces feedback even when up to date.
--- >>> CUSTOM Desuka: braille spinner while a manual check is in flight <<<
+-- braille spinner while a manual check is in flight
 local SPINNER_FRAMES = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
 local spinner_timer = nil
 local spinner_step = 0
@@ -260,8 +272,17 @@ local function spinner_start()
             "1000")
     end)
 end
--- <<< CUSTOM Desuka >>>
 local function check_for_update(manual)
+    if not version_known then -- fail loudly instead of comparing garbage
+        msg.error("update-checker: check aborted, version unknown")
+        if manual then
+            mp.commandv("script-message-to", "modernx", "modernx-toast",
+                "error", "update-checker",
+                t("unknown_version"),
+                "6000")
+        end
+        return
+    end
     if manual then spinner_start() end
     fetch_latest_async(function(latest)
         spinner_stop()
@@ -269,7 +290,7 @@ local function check_for_update(manual)
             if manual then
                 mp.commandv("script-message-to", "modernx", "modernx-toast",
                     "error", "update-checker",
-                    t("no_network"), -- >>> EDIT Desuka <<<
+                    t("no_network"),
                     "6000")
             end
             return
@@ -281,7 +302,7 @@ local function check_for_update(manual)
             -- Important toast, preempts any toast (no queue).
             mp.commandv("script-message-to", "modernx", "modernx-toast",
                 "warn", "update-checker",
-                t("update_available", latest, o.current_version), -- >>> EDIT Desuka <<<
+                t("update_available", latest, o.current_version),
                 "6000")
             msg.info("update-checker: new version " .. latest .. " (current " .. o.current_version .. ")")
         elseif cmp == 0 then
@@ -289,7 +310,7 @@ local function check_for_update(manual)
             if manual or o.notify_up_to_date then
                 mp.commandv("script-message-to", "modernx", "modernx-toast",
                     "info", "update-checker",
-                    t("up_to_date", o.current_version), -- >>> EDIT Desuka <<<
+                    t("up_to_date", o.current_version),
                     "4000")
             end
         else
@@ -297,7 +318,7 @@ local function check_for_update(manual)
             if manual then
                 mp.commandv("script-message-to", "modernx", "modernx-toast",
                     "info", "update-checker",
-                    t("local_newer", o.current_version, latest), -- >>> EDIT Desuka <<<
+                    t("local_newer", o.current_version, latest),
                     "4000")
             end
         end

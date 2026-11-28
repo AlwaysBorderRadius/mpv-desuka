@@ -1,4 +1,4 @@
-# AGENTS.md — mpvnet desuka
+# AGENTS.md — mpv Desuka
 
 Repo portable de mpvnet para Windows: reproductor + `portable_config/` (scripts,
 opciones, keybinds) + tooling en `.tools/`.
@@ -27,8 +27,25 @@ opciones, keybinds) + tooling en `.tools/`.
   `script-message-to modernx cycle-sub[-down]`).
 - `.tools/twemoji2ass_flags.py` — generador (requiere red para Twemoji).
 
+## File ownership (convención de marcadores)
+
+- Propios (comentarios normales, sin bloques `CUSTOM`/`EDIT`): `portable_config/scripts/update_checker.lua`,
+  `quick_subtitle_edit.lua`, `custom_screenshot_folder.lua`
+  (mix de customscreenshot + screenshotfolder, reglas custom inline arriba del fichero).
+- Base upstream (lo nuestro en bloques `CUSTOM`/`EDIT`): `modernx.lua`
+  (https://github.com/zydezu/ModernX @ 739a201), `thumbfast.lua`
+  (https://github.com/po5/thumbfast @ 0f711de), `autoload.lua`
+  (https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua @ 867990d949e9),
+  `portable_config/scripts/animejanai_*.lua` (updater-owned),
+  `discord.lua` (https://github.com/tnychn/mpv-discord @ 9224b11, archivado 2024, sin más updates).
+- Nombre: visible `mpv Desuka` (`MPV DESUKA` en el README); técnico `mpv-desuka` (slug, ficheros,
+  URLs) y carpeta `mpv desuka`.
+
 ## Convenciones
 
+- Cabecera upstream en ficheros con base upstream, primera línea:
+  `-- Upstream: <url> @ <commit> [(nota breve)]`. Si no hay commit exacto, nota honesta
+  (p. ej. `(dir early-check removed)`, `(archived 2024, no further updates)`).
 - Marcadores propios, comentarios en inglés y cortos. Bloques:
   `-- >>> CUSTOM Desuka: qué <<<` … `-- <<< CUSTOM Desuka >>>`.
   Líneas: sufijo inline `-- >>> EDIT Desuka <<< -- por qué`, en la propia
@@ -43,6 +60,10 @@ opciones, keybinds) + tooling en `.tools/`.
 - No usar `type`/`next` como parámetro o local en Lua: eclipsan a los builtins
   `type()`/`next()` (upstream lo hace en varias funciones; ya nos rompió
   `get_tracklist` una vez).
+- Nada de spawnear terminales en scripts mpv: prohibido `io.popen`/`os.execute`
+  con comandos de consola (flashean ventana en Windows). Usar `mp.utils.subprocess`
+  con args directos (sin shell); si el dato solo existe vía CLI, resolver una vez
+  y cachear en memoria.
 - No añadir `local` a nivel de chunk en `modernx.lua`: el chunk principal
   está en el límite de 200 locales de Lua 5.1 (rompe la carga del script);
   usar globales de script como `track_menu_*`.
@@ -51,8 +72,14 @@ opciones, keybinds) + tooling en `.tools/`.
   estilo/sección `menu-controls` y comparte visual `track_menu_*`).
   El `show-menu` nativo de mpvnet no sirve aquí: lo suprime cerca de
   los bordes (zonas muertas 10% laterales/superior, 22% inferior).
+- Las líneas `Version:` del README.es.md (piezas upstream; el README.md en inglés es
+  espejo vía /translate) deben coincidir con cabeceras `Upstream:`,
+  `version.txt`/`manifest.json`, `shaders/UPSTREAM`, comentario `Mix of` con pins en
+  `custom_screenshot_folder.lua` y presencia `onnx` (V2/V3.1/SD V1/temporalfix);
+  se auditan en el paso 0 de `/release` (hash/pines, no fechas).
+- README.md = EN (portada), README.es.md = ES, con enlaces cruzados.
 - Los `.conf` de `portable_config/` se commitean en cada rama como parte del
-  estado portable (incluidos `mpv.conf`, `discord.conf` y `update-checker.conf`
+  estado portable (incluidos `mpv.conf`, `discord.conf` y `update_checker.conf`
   con sus ajustes locales).
 
 ## Workflow (resumen; detalle en `.docs/workflow.md`)
@@ -62,6 +89,22 @@ Ciclo por tarea: **plan → build → review**. Tras cada build: verificación +
 `dev` trabajo diario. Tras build verificado: commit + push a `dev`
 automático. A `main` solo por merge explícito `[vN] merge dev` + tag anotado
 `vN` en lockstep (versión y tag siempre juntos).
+
+## Releases desuka
+
+- Versión: `portable_config/script-opts/update_checker.conf` (`current_version`); tag `v{misma}`.
+  `version.txt` = base AJN, solo para filenames/notas. `update_checker.lua` default `""` + fail-fast
+  (sin fallback inventado).
+- Artefactos: `mpv-desuka-vN-ajn-vM-full.7z` (contenedor `mpv desuka\`) +
+  `mpv-desuka-vN-ajn-vM-patch.zip` (plano, overlay sobre AJN) +
+  `mpv-desuka-vN-dev.zip` (contenido del patch pre-flips + extras dev, sin base AJN;
+  configs en valores dev).
+  Los genera `.tools/New-DesukaRelease.ps1` (local, gitignored); salida en `.dist\vN\` (gitignored).
+- Orden: `/changelog-preview` (dev, sin efectos) → README ES (en web apuntar a `dev`) →
+  `/translate` (EN, al final) → merge `[vN]` + tag lockstep → `/release` (solo draft,
+  jamás publish) → pulir draft en web → publish manual. Cuerpos editados a mano se
+  preservan (solo se refresca `## Descargas`/`## Downloads`).
+- Beta privada: `-BetaLocal` empaqueta desde `dev` para reparto manual, sin tag/draft/merge.
 
 ## Versionado (qué sube a git)
 
@@ -81,5 +124,3 @@ automático. A `main` solo por merge explícito `[vN] merge dev` + tag anotado
 - Antes de cada update AJN (`Ctrl+U` pisa `scripts/`, `shaders/`, managed y
   `onnx/`): copia externa de los V2. Después: `git status` → re-aplicar
   bloques CUSTOM → smoke test → commit.
-- Renombres de ficheros dev los hace el dueño; no renombrar trackeados por
-  iniciativa propia.
