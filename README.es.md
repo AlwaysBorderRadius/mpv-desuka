@@ -20,16 +20,16 @@ Todo ello acompañado de una interfaz completa, moderna y más accesible que las
 
 ## 📦 Descargas
 
-|          | Full portable (Windows / Linux (wine/proton)) | Patch (sobre AnimeJaNai v3.12.5) |
+|          | Full portable (Windows / Linux (wine/proton)) | Patch (sobre AnimeJaNai v3.12.6) |
 | ---------- | ----------------------------------------------- | --------------------------- |
-| Archivo  | [mpv-desuka-v2.0-ajn-v3.12.5-full.7z](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-full.7z)                                              | [mpv-desuka-v2.0-ajn-v3.12.5-patch.zip](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.5-patch.zip)                          |
-| Requiere | nada (base incluida)                          | [AJN v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5)                          |
+| Archivo  | [mpv-desuka-v2.0-ajn-v3.12.6-full.7z](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.6-full.7z)                                              | [mpv-desuka-v2.0-ajn-v3.12.6-patch.zip](https://github.com/AlwaysBorderRadius/mpv-desuka/releases/download/v2.0/mpv-desuka-v2.0-ajn-v3.12.6-patch.zip)                          |
+| Requiere | nada (base incluida)                          | [AJN v3.12.6](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6)                          |
 
-> 📝 Modificaciones hechas exclusivamente para [AnimeJaNai v3.12.5](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5). No usar en otra versión; si AnimeJaNai se actualiza, espera la actualización de mpv Desuka.
+> 📝 Modificaciones hechas exclusivamente para [AnimeJaNai v3.12.6](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6). No usar en otra versión; si AnimeJaNai se actualiza, espera la actualización de mpv Desuka.
 
 ## 🧰 Instalación
 
-1. Puedes instalar la versión **portable completa** o bien descargar la versión [v3.12.5 de AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.5) en tu formato favorito (instalador/portable) y según tu sistema operativo (Windows/Linux), y aplicar el **patch** de mpv Desuka encima, sobrescribiendo los archivos.
+1. Puedes instalar la versión **portable completa** o bien descargar la versión [v3.12.6 de AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6) en tu formato favorito (instalador/portable) y según tu sistema operativo (Windows/Linux), y aplicar el **patch** de mpv Desuka encima, sobrescribiendo los archivos.
 
 2. Una vez todo colocado, lo primero que debes hacer es abrir `mpv desuka\AnimeJaNaiManager.exe` e ir a la pestaña **Components**. Ahí (o directamente al abrir), si tienes una GPU NVIDIA, te saltará un popup donde te pedirá que instales unas dependencias; si no, probablemente no te pida nada, pero si te pide algo, tú instala.
 
@@ -41,7 +41,7 @@ Todo ello acompañado de una interfaz completa, moderna y más accesible que las
 
 ### [AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai) · Base 
 
-> **Versión:** v3.12.5  
+> **Versión:** v3.12.6  
 
 Versión modificada de los reproductores mpv/mpvnet por AnimeJaNai.
 
