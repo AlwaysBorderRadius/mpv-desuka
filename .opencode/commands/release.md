@@ -23,6 +23,9 @@ Flujo /release (el agente principal lo ejecuta paso a paso, nada es automatico):
    draft se pulio en la web, esa es la version buena.
 2. Merge `dev` -> `main` con mensaje `[vN] merge dev: <resumen>` + tag anotado `vN` en
    lockstep (workflow en .docs/workflow.md). Solo cuando el usuario lo ordene.
+   Post-merge obligatorio (el commit de merge dejaría a `dev` 1 behind por diseño):
+   `checkout dev` -> `merge main` (fast-forward, sin commits nuevos) -> push `dev`.
+   Resultado: `dev` == `main` y el tag queda contenido en ambas.
 3. Ejecutar `.tools/New-DesukaRelease.ps1 -Version N` (modo normal: exige main limpio +
    tag en HEAD). Artefactos full+patch+dev quedan en `.dist/vN/`.
 4. Cuerpo del draft: delega en el subagente `releaser` pasandole en el prompt el LOG
