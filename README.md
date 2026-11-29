@@ -453,7 +453,7 @@ Custom player behavior, through modifications to: `mpv.conf`, `mpvnet.conf`, `in
 
 ## 🗺️ Roadmap
 
-Future ideas: [ROADMAP.md](ROADMAP.md).
+Future ideas: [ROADMAP.md](ROADMAP.md).  
 Have an idea to keep improving mpv Desuka? Let me know in an issue.
 
 ## ☕ **SUPPORT MY WORK**
