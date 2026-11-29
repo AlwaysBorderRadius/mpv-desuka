@@ -453,7 +453,7 @@ Comportamiento del reproductor personalizado, a través de modificaciones en: `m
 
 ## 🗺️ Roadmap
 
-Ideas futuras: [ROADMAP.md](ROADMAP.md).
+Ideas futuras: [ROADMAP.md](ROADMAP.md).  
 ¿Tienes alguna idea para mejorar aún más mpv Desuka? Hazmelo saber en un issue.
 
 ## ☕ **APOYA MI TRABAJO**
