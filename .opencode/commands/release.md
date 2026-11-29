@@ -26,6 +26,10 @@ Flujo /release (el agente principal lo ejecuta paso a paso, nada es automatico):
    Post-merge obligatorio (el commit de merge dejaría a `dev` 1 behind por diseño):
    `checkout dev` -> `merge main` (fast-forward, sin commits nuevos) -> push `dev`.
    Resultado: `dev` == `main` y el tag queda contenido en ambas.
+   Excepción docs-only (solo con orden explícita del usuario): si solo hay que
+   publicar docs (`*.md`, sin código ni versión), merge `dev` -> `main` con mensaje
+   `docs sync: <resumen> (sin version ni release)`, SIN tag, + sync de vuelta a `dev`.
+   Esos commits se filtran del LOG del próximo draft (son solo docs).
 3. Ejecutar `.tools/New-DesukaRelease.ps1 -Version N` (modo normal: exige main limpio +
    tag en HEAD). Artefactos full+patch+dev quedan en `.dist/vN/`.
 4. Cuerpo del draft: delega en el subagente `releaser` pasandole en el prompt el LOG
