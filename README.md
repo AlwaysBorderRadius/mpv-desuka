@@ -29,13 +29,42 @@ All of this with a complete, modern interface that's more accessible than stock 
 
 ## 🧰 Installation
 
-1. You can install the full portable version, or download [v3.12.6 of AnimeJaNai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6) in your favorite format (installer/portable) for your operating system (Windows/Linux), and apply the mpv Desuka patch on top, overwriting files.
+You can install mpv Desuka in two ways:
 
-2. Once everything is in place, the first thing you should do is open `mpv desuka\AnimeJaNaiManager.exe` and go to the **Components** tab. There (or right away), if you have an NVIDIA GPU, a popup will ask you to install some dependencies; if not, it probably won't ask for anything, but if it asks, just install it.
+1. **Full portable version:** download and extract the `Full portable` file wherever you want.
+2. **Patch version:** download and install [AnimeJaNai v3.12.6](https://github.com/the-database/mpv-upscale-2x_animejanai/releases/tag/3.12.6) in your favorite format (installer or portable) and for your operating system (Windows or Linux). Then extract the mpv Desuka `Patch` contents over the AnimeJaNai installation and overwrite the files.
 
-3. After that, close it and you can launch mpv. Enjoy your anime! :D
+Once installed:
 
-4. Extra: check "[🧩 What's included? > Custom Config · Settings](#custom-config--settings)" to enable extra features like "watch later" and "saving volume between sessions", or customize the "automatic track loading order". You can also read the rest of the section to learn more about each mpv Desuka piece and customize them.
+- Open `mpv desuka\AnimeJaNaiManager.exe` and go to the **Components** tab.
+  - If you have an RTX 30/40/50 GPU, as soon as you open the app or go to the tab, a popup will ask you to install some dependencies. Install everything it recommends.
+  - If you have a different GPU, it may not ask for anything, but I still recommend opening the manager the first time before using mpv Desuka, just in case.
+- After that, close it and you can launch mpv. Enjoy mpv Desuka! :D
+
+### Additional basic configuration
+
+Some changes you might be interested in making.
+
+<details><summary> ➡️ Click to expand ⬅️ </summary>
+
+- Saving the current **volume level** between sessions is disabled by default.  
+  → To enable it, open `mpv desuka\portable_config\mpvnet.conf` and change `remember-volume=no` to `yes`.
+
+- The **"watch later"** feature is also disabled by default.  
+  → To enable it, open `mpv desuka\portable_config\mpv.conf`, change `resume-playback=no` to `yes` and uncomment `watch-later-options=start`.
+
+- Audio and subtitle tracks will load automatically in this order, regardless of their position (you can change it in `mpv desuka\portable_config\mpv.conf`):  
+  → **Audio:** `Japanese`, `English`, `Spanish`, etc.  
+  → **Subtitles:** `Spanish`, `Latin American`, `English`, etc.
+
+- The interface is in Spanish by default.  
+  → If you want to switch it to English, open `mpv desuka\portable_config\script-opts\modernx.conf` and change `language=es` to `en`.
+
+> 📝 I also recommend checking the collapsibles in the 🧩 What's included? section to learn more about the advanced features of the different mpv Desuka pieces and customize them to your liking.
+
+---
+
+</details>
 
 ## 🧩 What's included?
 
@@ -76,7 +105,7 @@ Neural-network shaders. These are models specifically trained to upscale anime t
 
 https://github.com/user-attachments/assets/13f05267-cd61-4de9-ad7f-ce8030102465
 
-  - The SD V1 model now has 3 profiles (Retro SD V1 Quality/Balanced/Performance):
+  - I've configured the SD V1 model into 3 profiles (Retro SD V1 Quality/Balanced/Performance):
     - **Retro SD V1 Quality:**  applies Temporal Fix on the upscaled frame.
     - **Retro SD V1 Balanced:**  applies it before upscaling, at original resolution.
     - **Retro SD V1 Performance:**  doesn't use it.
@@ -360,27 +389,10 @@ mpv Desuka update checker.
 
 ### Custom Config · Settings
 
-> **Source:** AnimeJaNai handles technical configuration automatically + Desuka behavior modifications.  
+> **Source:** AnimeJaNai + Desuka modifications.  
 
-Custom player behavior, through modifications to: `mpv.conf`, `mpvnet.conf`, `input.conf` and `animejanai.conf`.
-
-<details><summary> ➡️ Click to expand ⬅️ </summary>
-
-#### ⚙️ Some important details
-
-- Saving the current **volume level** between sessions is disabled by default.  
-  → To enable it, open `mpv desuka\portable_config\mpvnet.conf` and change `remember-volume=no` to `yes`.
-
-- The **"watch later"** feature is also disabled by default.  
-  → To enable it, open `mpv desuka\portable_config\mpv.conf`, change `resume-playback=no` to `yes` and uncomment `watch-later-options=start`.
-
-- Audio and subtitle tracks will load automatically in this order, regardless of their position (you can change it in `mpv desuka\portable_config\mpv.conf`):  
-  → **Audio:** `Japanese`, `English`, `Spanish`, etc.  
-  → **Subtitles:** `Spanish`, `Latin American`, `English`, etc.
-
----
-
-</details>
+AnimeJaNai handles the technical configuration automatically, and the custom modifications only touch behavior and aesthetic details.
+All of this configured in: `mpv.conf`, `mpvnet.conf`, `input.conf` and `animejanai.conf`.
 
 ## 🎞️ Shader Comparisons
 
