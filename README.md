@@ -8,7 +8,7 @@
 
 </div>
 
-**mpv Desuka** is a custom mpv distribution based on AnimeJaNai, bundling several projects into a single, more accessible package. Made to watch anime in the best possible quality and comfort.
+**mpv Desuka** is a custom mpv distribution based on AnimeJaNai, bundling several projects into a single, more accessible package. Made to watch anime in the best possible quality and convenience.
 
 These projects range from shaders that upscale the image in real time, enhance sharpness and reduce artifacts, to extra tools that automatically organize screenshots, edit subtitles without leaving the player, plus DiscordRPC integration.
 
