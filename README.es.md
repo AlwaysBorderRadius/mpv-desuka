@@ -224,8 +224,8 @@ Interfaz moderna para mpv, con MUCHAS modificaciones propias.
 #### ⚙️ Algunos detalles importantes
 
 - Algunos botones de la interfaz tienen **dos funciones**:  
-  → **Click derecho** = función principal  
-  → **Click izquierdo** = función alternativa
+  → **Click izquierdo** = función principal  
+  → **Click derecho** = función alternativa
 
 ---
 
@@ -243,7 +243,7 @@ En mi versión arreglé el infame error "ERROR! cannot create mpv subprocess", e
 > **Fuente:** Mezcla propia de [customscreenshot.lua](https://github.com/jonniek/mpv-scripts/blob/master/customscreenshot.lua) y [screenshotfolder.lua](https://github.com/zydezu/mpvconfig/blob/main/scripts/screenshotfolder.lua)  
 > **Versión:** last ([bc8bfe2](https://github.com/jonniek/mpv-scripts/commit/bc8bfe265cc45e51152acf885f7715339843dca7) · Apr 6, 2019) + ([f9b38cf](https://github.com/zydezu/mpvconfig/commit/f9b38cf6b55755ee27ff9f879cd44bb36798e65c) · Jul 10, 2026) + modificaciones Desuka  
 
-Capturas organizadas por serie y temporada según el modo elegido.
+Organiza automáticamente las capturas que tomas, por serie y temporada, según el modo que elijas.
 
 <details><summary> ➡️ Clica para expandir ⬅️ </summary>
 
@@ -317,7 +317,7 @@ Editor de subtítulos en tiempo real! Directamente desde el reproductor!
 
 - Tiene dos modos de uso:
   - **Modo nativo:**  (botón de lápiz/Ctrl+Z) renderiza los subtítulos tal cual los ves en pantalla. Respeta tamaños, estilos y fuentes, incluso embebidas y hasta carteles simples (como en subs de Crunchyroll y otros fansubs), pero mejor no lo uses en karaokes o carteles muy profesionales (en el caso de fansubs muy talentosos).
-  - **Modo OSD:**  (clic izquierdo en el botón/Ctrl+Shift+Z) muestra los subtítulos en el OSD, o sea escritos en pantalla. Útil para editar subtítulos más complejos que aún no se puedan renderizar correctamente en el modo nativo.
+  - **Modo OSD:**  (clic derecho en el botón/Ctrl+Shift+Z) muestra los subtítulos en el OSD, o sea escritos en pantalla. Útil para editar subtítulos más complejos que aún no se puedan renderizar correctamente en el modo nativo.
 
 - Soporta escenas con múltiples líneas a la vez. Puedes saltar entre ellas y editarlas al mismo tiempo, manteniendo los cambios visibles y guardándolos todos al finalizar la edición.
 
