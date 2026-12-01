@@ -468,6 +468,10 @@ All of this configured in: `mpv.conf`, `mpvnet.conf`, `input.conf` and `animejan
 Future ideas: [ROADMAP.md](ROADMAP.md).  
 Have an idea to keep improving mpv Desuka? Let me know in an issue.
 
+## 📄 Licenses
+
+My code under [MIT](LICENSE). Each external piece keeps its own license, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## ☕ **SUPPORT MY WORK**
 
 > If you like my work and want to say thank you, you can buy me a coffee :D\
