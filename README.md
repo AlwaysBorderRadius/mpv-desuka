@@ -224,8 +224,8 @@ Modern interface for mpv, with LOTS of custom modifications.
 #### ⚙️ Some important details
 
 - Some interface buttons have **two functions**:  
-  → **Right Click** = main action  
-  → **Left Click** = alternate action
+  → **Left Click** = main action  
+  → **Right Click** = alternate action
 
 ---
 
@@ -243,7 +243,7 @@ In my version I fixed the infamous "ERROR! cannot create mpv subprocess" error, 
 > **Source:** Own mix of [customscreenshot.lua](https://github.com/jonniek/mpv-scripts/blob/master/customscreenshot.lua) and [screenshotfolder.lua](https://github.com/zydezu/mpvconfig/blob/main/scripts/screenshotfolder.lua)  
 > **Version:** last ([bc8bfe2](https://github.com/jonniek/mpv-scripts/commit/bc8bfe265cc45e51152acf885f7715339843dca7) · Apr 6, 2019) + ([f9b38cf](https://github.com/zydezu/mpvconfig/commit/f9b38cf6b55755ee27ff9f879cd44bb36798e65c) · Jul 10, 2026) + Desuka modifications  
 
-Takes screenshots organized by series and season, as you choose.
+Automatically organizes the screenshots you take by series and season, as you choose.
 
 <details><summary> ➡️ Click to expand ⬅️ </summary>
 
@@ -317,7 +317,7 @@ Real-time subtitle editor! Right from the player!
 
 - It has two usage modes:
   - **Native mode:**  (pencil button/Ctrl+Z) renders subtitles exactly as you see them on screen. Respects sizes, styles and fonts, even embedded ones, and even simple signs (like Crunchyroll subs and other fansubs), but don't use it on karaokes or very professional signs (as with very talented fansubs).
-  - **OSD mode:**  (left-click the button/Ctrl+Shift+Z) shows subtitles in the OSD, i.e. written on screen. Useful to edit more complex subtitles that can't be properly rendered in native mode yet.
+  - **OSD mode:**  (right-click the button/Ctrl+Shift+Z) shows subtitles in the OSD, i.e. written on screen. Useful to edit more complex subtitles that can't be properly rendered in native mode yet.
 
 - Supports scenes with multiple lines at once. You can jump between them and edit them all at the same time, keeping changes visible and saving them all when you're done.
 
