@@ -13,7 +13,7 @@ Every component below keeps its own license and copyright.
 | Anime4K shaders | MIT | [bloc97/Anime4K](https://github.com/bloc97/Anime4K) |
 | customscreenshot.lua (basis of the mix) | No license declared upstream | [jonniek/mpv-scripts](https://github.com/jonniek/mpv-scripts) |
 | screenshotfolder.lua (basis of the mix) | No license declared upstream | [zydezu/mpvconfig](https://github.com/zydezu/mpvconfig) |
-| AnimeJaNai base + updater | Custom license, no SPDX (upstream `NOASSERTION`) | [the-database/mpv-upscale-2x_animejanai](https://github.com/the-database/mpv-upscale-2x_animejanai) |
+| AnimeJaNai base | Custom license, no SPDX (upstream `NOASSERTION`) | [the-database/mpv-upscale-2x_animejanai](https://github.com/the-database/mpv-upscale-2x_animejanai) |
 | AnimeJaNai V2 / V3.1 / SD V1 models | No separate license declared; shipped with the AJN base (V2 retired upstream, preserved here) | [the-database/mpv-upscale-2x_animejanai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases) |
 | Temporal Fix models | Apache-2.0, see `animejanai/onnx/vs_temporalfix_LICENSE.txt` | [the-database/mpv-upscale-2x_animejanai](https://github.com/the-database/mpv-upscale-2x_animejanai/releases) |
 | mpv / mpvnet players | GPL-2.0-or-later | [mpv-player/mpv](https://github.com/mpv-player/mpv) |
@@ -23,5 +23,3 @@ Notes:
   file; rights remain with its authors. Attribution is kept in the file headers
   (`Upstream:` pins, `Mix of` comments). If an upstream adds a license later,
   this file follows it.
-- Exact pins live where they are audited: `Upstream:` headers in the code and
-  `Version:` lines in the READMEs (step-0 audit of `/release`).
