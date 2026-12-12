@@ -18,7 +18,6 @@
 !animejanai/animejanai.conf
 !animejanai/onnx/
 !animejanai/onnx/**
-!mpv-discord.exe
 !README.md
 !README.es.md
 !CHANGELOG.md

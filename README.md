@@ -14,7 +14,9 @@ These projects range from shaders that upscale the image in real time, enhance s
 
 All of this with a complete, modern interface that's more accessible than stock mpv or mpvnet. You can even customize the player's design and behavior to your liking.
 
-> 📝 *Also suitable for movies and live-action series, but don't use the shaders there, eh.*
+> 📝 *Best paired with Seanime for torrent streaming and local file playback*
+
+> 📝 *Also suitable for movies and live-action series, but don't use the shaders there, uh.*
 
 <img width="2674" height="1383" alt="Screenshot" src="https://github.com/user-attachments/assets/5cd75896-288f-4925-b76c-2bd874ac11f9" />
 

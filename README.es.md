@@ -14,6 +14,8 @@ Estos proyectos van desde shaders, que en tiempo real, reescalan la imagen, mejo
 
 Todo ello acompañado de una interfaz completa, moderna y más accesible que las versiones originales de mpv o mpvnet. Pudiendo incluso personalizar el diseño y el comportamiento del reproductor a tu gusto.
 
+> 📝 *Funciona de maravilla en conjunto con Seanime, tanto para streaming de torrents como para reproducir tu biblioteca local*
+
 > 📝 *También apto para pelis y series de acción real, pero no uses los shaders ahí, eh.*
 
 <img width="2796" height="1398" alt="imagen" src="https://github.com/user-attachments/assets/5cd75896-288f-4925-b76c-2bd874ac11f9" />
