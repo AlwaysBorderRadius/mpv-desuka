@@ -1601,11 +1601,9 @@ function get_tracklist(ttype)
             if drew_flag then
                 row.head = ""
                 if lang_label and title ~= "" and label:sub(1, #lang_label) == lang_label then
-                    local tail = label:sub(#lang_label + 1):gsub("^%s+", "")
-                    if tail ~= "" then
-                        if _is_subsdb then tail = " " .. tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
-                        row.tail = tail
-                    end
+                    row.tail = label:sub(#lang_label + 1):gsub("^%s+", "")
+                    if row.tail ~= "" and _is_subsdb then row.tail = " " .. row.tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
+                    if row.tail == "" then row.tail = nil end
                 end
                 row.flag_lang = lang
             end
@@ -3528,6 +3526,7 @@ function show_toast(text, kind, source, duration)
     request_tick()
 end
 
+-- >>> CUSTOM Desuka: SubsDB multi-flag toast row <<<
 -- Toast with an optional second line of vector flags + counts (SubsDB).
 -- badges_spec format: "es-ES=1;es-419=5;en=2".
 function show_toast_langs(text, kind, source, badges_spec, duration)
@@ -3545,6 +3544,7 @@ function show_toast_langs(text, kind, source, badges_spec, duration)
         request_tick()
     end
 end
+-- <<< CUSTOM Desuka >>>
 
 -- Single track row as toast, preserving the vector flag (cycle feedback).
 -- Plain rows fall back to show_toast with the full text.
@@ -3804,12 +3804,14 @@ local function render_toast(ass)
                 end
             end
             if badge_h < badge_fs * 1.1 then badge_h = badge_fs * 1.1 end
+            -- >>> CUSTOM Desuka: SubsDB badge alignment state <<<
             for _, bi in ipairs(badge_items) do
                 if bi.asset then
                     badge_has_flag = true
                     break
                 end
             end
+            -- <<< CUSTOM Desuka >>>
         end
         local maxw = 0
         for _, line in ipairs(lines) do
@@ -4152,11 +4154,9 @@ local function track_menu_build(ttype)
         if drew_flag then
             item.head = ""
             if lang_label and title ~= "" and label:sub(1, #lang_label) == lang_label then
-                local tail = label:sub(#lang_label + 1):gsub("^%s+", "")
-                if tail ~= "" then
-                    if is_subsdb then tail = " " .. tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
-                    item.tail = tail
-                end
+                item.tail = label:sub(#lang_label + 1):gsub("^%s+", "")
+                if item.tail ~= "" and is_subsdb then item.tail = " " .. item.tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
+                if item.tail == "" then item.tail = nil end
             end
             item.flag_lang = lang
         end
@@ -4673,6 +4673,7 @@ mp.register_script_message("open-track-menu", function(tt)
     end
 end)
 mp.register_script_message("close-track-menu", function() close_track_menu() end)
+-- <<< CUSTOM Desuka >>>
 -- <<< CUSTOM Desuka >>>
 
 -- >>> CUSTOM Desuka <<<
@@ -9378,9 +9379,11 @@ mp.register_script_message("modernx-toast", function(a1, a2, a3, a4)
     end
     show_toast(text, kind, source, dur)
 end)
+-- >>> CUSTOM Desuka: SubsDB multi-flag toast message <<<
 mp.register_script_message("modernx-toast-langs", function(kind, source, text, badges_spec, dur)
     show_toast_langs(text, kind, source, badges_spec, dur)
 end)
+-- <<< CUSTOM Desuka >>>
 mp.register_script_message("modernx-toast-clear", function(source)
     clear_toast(source, source == nil or source == "")
 end)
