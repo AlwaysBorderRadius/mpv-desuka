@@ -28,12 +28,87 @@ local function default_opts()
         include_official = true,
         include_fansubs = true,
         notify = true,
+        language = "auto",
     }
 end
 
 local opts = default_opts()
 local opt_languages = {}
 local opt_versions = {}
+local current_lang = "es"
+
+local STRINGS = {
+    es = {
+        index_unconfigured = "índice de SubsDB no configurado",
+        index_missing = "no existe el índice: %s",
+        index_open = "no se pudo abrir el índice: %s",
+        index_invalid = "índice inválido: %s",
+        index_no_root = "índice sin library_root",
+        index_unavailable = "índice no disponible",
+        loaded = "SubsDB · %s %s — %d pista(s) cargadas",
+        no_candidates = "SubsDB · sin subtítulos para %s %s con los filtros configurados",
+        not_in_library = "SubsDB · sin subtítulos para %s (no está en la biblioteca)",
+        episode_unmapped = "SubsDB · sin subtítulos para %s episodio %s",
+        no_match = "SubsDB · sin coincidencia para %s",
+    },
+    en = {
+        index_unconfigured = "index not configured",
+        index_missing = "index not found: %s",
+        index_open = "could not open index: %s",
+        index_invalid = "invalid index: %s",
+        index_no_root = "index missing library_root",
+        index_unavailable = "index unavailable",
+        loaded = "SubsDB · %s %s — %d track(s) loaded",
+        no_candidates = "SubsDB · no subtitles for %s %s with the current filters",
+        not_in_library = "SubsDB · no subtitles for %s (not in the library)",
+        episode_unmapped = "SubsDB · no subtitles for %s episode %s",
+        no_match = "SubsDB · no match for %s",
+    },
+}
+
+local function tr(key, ...)
+    local table_lang = STRINGS[current_lang] or STRINGS.es
+    local fmt = table_lang[key] or STRINGS.es[key] or key
+    if select("#", ...) > 0 then
+        return string.format(fmt, ...)
+    end
+    return fmt
+end
+
+local function read_modernx_language()
+    local path = mp.find_config_file("script-opts/modernx.conf")
+    if path == nil then
+        local dir = mp.get_script_directory()
+        if dir == nil or dir == "" then return "en" end
+        path = utils.join_path(dir, "../script-opts/modernx.conf")
+    end
+    local fh = io.open(path, "r")
+    if not fh then return "en" end
+    local raw = fh:read("*a")
+    fh:close()
+    if not raw then return "en" end
+    local lang = "en"
+    for line in raw:gmatch("[^\r\n]+") do
+        local val = line:match("^%s*language%s*=%s*(%S+)")
+        if val ~= nil then
+            val = val:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1"):lower()
+            lang = val
+        end
+    end
+    return lang
+end
+
+local function resolve_language()
+    local wanted = tostring(opts.language or "auto"):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    wanted = wanted:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1")
+    if wanted == "es" or wanted == "en" then return wanted end
+    local modernx_lang = read_modernx_language()
+    if modernx_lang then
+        if modernx_lang:sub(1, 2) == "es" then return "es" end
+        if modernx_lang:sub(1, 2) == "en" then return "en" end
+    end
+    return "en"
+end
 
 local function split_csv(value)
     local out = {}
@@ -67,7 +142,15 @@ local function read_opts()
     o.index = tostring(o.index or "")
     o.languages = tostring(o.languages or "")
     o.versions = tostring(o.versions or "")
+    local lang_opt = tostring(o.language or "auto"):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    lang_opt = lang_opt:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1")
+    if lang_opt ~= "auto" and lang_opt ~= "es" and lang_opt ~= "en" then
+        msg.warn("[subsdb] language inválido ('" .. lang_opt .. "'); usando auto")
+        lang_opt = "auto"
+    end
+    o.language = lang_opt
     opts = o
+    current_lang = resolve_language()
     opt_languages = split_csv(o.languages)
     opt_versions = split_csv(o.versions)
     if #opt_languages == 0 then
@@ -207,18 +290,29 @@ local function modernx_available()
     return false
 end
 
-local function ui_toast(text, kind, ms)
+local function ui_toast(text, kind, ms, badges_spec, badges_text)
     if not opts.notify then return end
     text = tostring(text or "")
     kind = kind or "info"
     ms = tonumber(ms) or 5000
     if modernx_available() then
-        mp.commandv(
-            "script-message-to", "modernx", "modernx-toast",
-            kind, "subsdb", text, tostring(math.floor(ms))
-        )
+        if badges_spec and badges_spec ~= "" then
+            mp.commandv(
+                "script-message-to", "modernx", "modernx-toast-langs",
+                kind, "subsdb", text, badges_spec, tostring(math.floor(ms))
+            )
+        else
+            mp.commandv(
+                "script-message-to", "modernx", "modernx-toast",
+                kind, "subsdb", text, tostring(math.floor(ms))
+            )
+        end
     else
-        mp.osd_message(text, ms / 1000)
+        local plain = text
+        if badges_text and badges_text ~= "" then
+            plain = plain .. "\n" .. badges_text
+        end
+        mp.osd_message(plain, ms / 1000)
     end
 end
 
@@ -230,27 +324,27 @@ local index_cache = nil
 
 local function load_index(force)
     if not opts.index or opts.index == "" then
-        return nil, "índice de SubsDB no configurado"
+        return nil, tr("index_unconfigured")
     end
     local path = expand_path(opts.index)
     local info = utils.file_info(path)
     if not info or info.is_dir then
-        return nil, "no existe el índice: " .. tostring(path)
+        return nil, tr("index_missing", tostring(path))
     end
     local sig = tostring(info.mtime or "") .. ":" .. tostring(info.size or "")
     if not force and index_cache and index_cache.path == path and index_cache.sig == sig then
         return index_cache.data
     end
     local fh = io.open(path, "rb")
-    if not fh then return nil, "no se pudo abrir el índice: " .. tostring(path) end
+    if not fh then return nil, tr("index_open", tostring(path)) end
     local raw = fh:read("*a")
     fh:close()
     local data, err = utils.parse_json(raw)
     if type(data) ~= "table" or type(data.works) ~= "table" then
-        return nil, "índice inválido: " .. tostring(err or "sin works")
+        return nil, tr("index_invalid", tostring(err or "works"))
     end
     if type(data.library_root) ~= "string" or data.library_root == "" then
-        return nil, "índice sin library_root"
+        return nil, tr("index_no_root")
     end
     index_cache = { path = path, sig = sig, data = data }
     return data
@@ -523,10 +617,13 @@ end
 
 local temp_root_cache = nil
 local session_id = nil
+local session_counter = 0
 local session_dir = nil
+local last_session_dir = nil
 local session_fonts_dir = nil
 local font_dir_state = nil
 local previous_fonts_copied = false
+local remove_subsdb_tracks -- forward declaration (defined below)
 
 local function get_temp_root()
     if temp_root_cache then return temp_root_cache end
@@ -540,7 +637,9 @@ local function get_session_id()
     if session_id then return session_id end
     local pid = mp.get_property_number("pid") or 0
     math.randomseed(os.time() + pid)
-    session_id = string.format("%d_%d_%d", os.time(), pid, math.random(1000, 9999))
+    session_counter = session_counter + 1
+    local suffix = math.random(1000, 9999) + (session_counter - 1) * 10000
+    session_id = string.format("%d_%d_%d", os.time(), pid, suffix)
     return session_id
 end
 
@@ -550,6 +649,7 @@ local function get_session_fonts_dir()
     if not root then return nil end
     local sid = get_session_id()
     session_dir = utils.join_path(root, sid)
+    last_session_dir = session_dir
     session_fonts_dir = utils.join_path(session_dir, "fonts")
     local info = utils.file_info(session_fonts_dir)
     if not (info and info.is_dir) then
@@ -644,38 +744,109 @@ local function prepare_fonts(data, candidates)
     return true
 end
 
+local function remove_root_if_empty(root)
+    if not root then return end
+    local rinfo = utils.file_info(root)
+    if not (rinfo and rinfo.is_dir) then return end
+    local entries = utils.readdir(root, "all") or {}
+    local count = 0
+    for _, e in ipairs(entries) do
+        if e ~= "." and e ~= ".." then count = count + 1 end
+    end
+    if count == 0 then
+        local root_win = is_win and (root:gsub("/", "\\")) or root
+        local args = is_win and { "cmd.exe", "/d", "/c", "rmdir", root_win }
+            or { "rmdir", root }
+        pcall(utils.subprocess, { args = args, playback_only = false })
+    end
+end
+
 local function cleanup_session()
+    local root = get_temp_root()
+    local target = session_dir or last_session_dir
+    -- Soltar pistas/fuentes antes de borrar: en Windows libass puede mantener
+    -- abiertos los archivos de fuentes hasta destruir el renderer.
+    if type(remove_subsdb_tracks) == "function" then
+        pcall(remove_subsdb_tracks)
+    end
     if font_dir_state and font_dir_state.applied then
         pcall(mp.set_property, "sub-fonts-dir", font_dir_state.old or "")
+        pcall(mp.commandv, "sub-reload")
+        font_dir_state.applied = false
     end
-    local root = get_temp_root()
-    local target = session_dir
+    local ok_clean = true
     if root and target and norm_fullpath(target):sub(1, #norm_fullpath(root)) == norm_fullpath(root) then
         local info = utils.file_info(target)
         if info and info.is_dir then
             local r = is_win and fs_rmtree(target:gsub("/", "\\")) or fs_rmtree(target)
             if not r or (r.status and r.status ~= 0) then
+                ok_clean = false
                 msg.warn("[subsdb] no se pudo limpiar carpeta temporal: " .. tostring(target))
-            end
-        end
-        local rinfo = utils.file_info(root)
-        if rinfo and rinfo.is_dir then
-            local entries = utils.readdir(root, "all") or {}
-            local count = 0
-            for _, e in ipairs(entries) do
-                if e ~= "." and e ~= ".." then count = count + 1 end
-            end
-            if count == 0 then
-                local args = is_win and { "cmd.exe", "/d", "/c", "rmdir", root:gsub("/", "\\") }
-                    or { "rmdir", root }
-                pcall(utils.subprocess, { args = args, playback_only = false })
+            elseif utils.file_info(target) and utils.file_info(target).is_dir then
+                ok_clean = false
+                msg.warn("[subsdb] carpeta temporal sigue existiendo tras rmdir: " .. tostring(target))
             end
         end
     end
+    if ok_clean and root then remove_root_if_empty(root) end
+    -- En éxito o en fallo, invalida el estado de la sesión: si rmdir falló a
+    -- medias no se debe reutilizar una carpeta de fuentes parcialmente vacía.
     session_dir = nil
+    last_session_dir = nil
     session_fonts_dir = nil
     previous_fonts_copied = false
     font_dir_state = nil
+    if not ok_clean then session_id = nil end
+    return ok_clean
+end
+
+local function live_mpv_pids()
+    if not is_win then return nil end
+    local r = utils.subprocess({
+        args = { "tasklist", "/NH", "/FO", "CSV" },
+        capture_stdout = true,
+        capture_stderr = true,
+        playback_only = false,
+    })
+    if not r or r.status ~= 0 or type(r.stdout) ~= "string" then return nil end
+    local pids = {}
+    for line in r.stdout:gmatch("[^\r\n]+") do
+        local name, pid = line:match('^"([^"]*)","(%d+)"')
+        if name and pid and name:lower():sub(1, 3) == "mpv" then
+            pids[tonumber(pid)] = true
+        end
+    end
+    return pids
+end
+
+local function cleanup_stale_sessions()
+    local root = get_temp_root()
+    if not root then return end
+    local rinfo = utils.file_info(root)
+    if not (rinfo and rinfo.is_dir) then return end
+    local pids = live_mpv_pids()
+    if not pids then return end
+    local current_pid = mp.get_property_number("pid") or 0
+    local entries = utils.readdir(root, "all") or {}
+    for _, name in ipairs(entries) do
+        if name ~= "." and name ~= ".." then
+            local pid_s = name:match("^%d+_(%d+)_%d+$")
+            local pid = pid_s and tonumber(pid_s) or nil
+            if pid and pid ~= current_pid and not pids[pid] then
+                local p = utils.join_path(root, name)
+                local info = utils.file_info(p)
+                if info and info.is_dir then
+                    local r = is_win and fs_rmtree(p:gsub("/", "\\")) or fs_rmtree(p)
+                    if r and r.status == 0 then
+                        msg.info("[subsdb] sesión temporal huérfana eliminada: " .. name)
+                    else
+                        msg.warn("[subsdb] no se pudo limpiar sesión huérfana: " .. name)
+                    end
+                end
+            end
+        end
+    end
+    remove_root_if_empty(root)
 end
 
 -- ---------------------------------------------------------------------------
@@ -699,7 +870,7 @@ local function cancel_timer()
     end
 end
 
-local function remove_subsdb_tracks()
+remove_subsdb_tracks = function()
     local tracks = mp.get_property_native("track-list") or {}
     for _, tr in ipairs(tracks) do
         if tr.type == "sub" and tr.external and type(tr.title) == "string"
@@ -715,8 +886,8 @@ local function track_label(c)
     local release = tostring(c.release or "")
     local lang = tostring(c.lang or "")
     local parts = {}
-    if group ~= "" then parts[#parts + 1] = group end
     if version ~= "" then parts[#parts + 1] = version end
+    if group ~= "" then parts[#parts + 1] = group end
     if release ~= "" then parts[#parts + 1] = release end
     if lang ~= "" then parts[#parts + 1] = lang end
     return table.concat(parts, " · ")
@@ -906,6 +1077,7 @@ local function add_tracks(resolved, data, candidates)
 
     local added = {}
     local labels = {}
+    local loaded_langs = {}
     for _, c in ipairs(candidates) do
         local rel = tostring(c.path or "")
         if rel ~= "" then
@@ -914,8 +1086,8 @@ local function add_tracks(resolved, data, candidates)
             if fi and not fi.is_dir then
                 local marker = SUBSDB_MARKER
                 local detail_parts = {}
-                if tostring(c.group or "") ~= "" then detail_parts[#detail_parts + 1] = tostring(c.group) end
                 if tostring(c.version or "") ~= "" then detail_parts[#detail_parts + 1] = tostring(c.version) end
+                if tostring(c.group or "") ~= "" then detail_parts[#detail_parts + 1] = tostring(c.group) end
                 if tostring(c.release or "") ~= "" then detail_parts[#detail_parts + 1] = tostring(c.release) end
                 local title = marker .. table.concat(detail_parts, " · ")
                 local lang = tostring(c.lang or "")
@@ -923,6 +1095,7 @@ local function add_tracks(resolved, data, candidates)
                 local id = find_track_id_by_path(abs)
                 if id then added[id] = c end
                 labels[#labels + 1] = track_label(c)
+                loaded_langs[#loaded_langs + 1] = lang
             else
                 msg.verbose("[subsdb] subtítulo ausente: " .. tostring(abs))
             end
@@ -932,43 +1105,33 @@ local function add_tracks(resolved, data, candidates)
 
     apply_slang_selection()
 
+    local lang_order = {}
+    local lang_counts = {}
+    for _, l in ipairs(loaded_langs) do
+        if l ~= "" then
+            if not lang_counts[l] then
+                lang_counts[l] = 0
+                lang_order[#lang_order + 1] = l
+            end
+            lang_counts[l] = lang_counts[l] + 1
+        end
+    end
+    local spec_parts = {}
+    local plain_parts = {}
+    for _, l in ipairs(lang_order) do
+        spec_parts[#spec_parts + 1] = l .. "=" .. tostring(lang_counts[l])
+        plain_parts[#plain_parts + 1] = l .. " (" .. tostring(lang_counts[l]) .. ")"
+    end
+    local badges_spec = table.concat(spec_parts, ";")
+    local badges_text = table.concat(plain_parts, "  ")
     local gen = playback.gen
     local title_str = tostring(work.title or resolved.work_key or "?")
     local ep_str = tostring(code or "?")
+    local loaded_text = tr("loaded", title_str, ep_str, #labels)
     mp.add_timeout(0.08, function()
         if gen ~= playback.gen then return end
-        local active_label = nil
-        local sid_raw = mp.get_property("sid")
-        local sid_num = tonumber(sid_raw)
-        if sid_num then
-            for _, tr in ipairs(mp.get_property_native("track-list") or {}) do
-                if tr.type == "sub" and tr.id == sid_num
-                    and type(tr.title) == "string"
-                    and tr.title:sub(1, #SUBSDB_MARKER) == SUBSDB_MARKER then
-                    active_label = tr.title:sub(#SUBSDB_MARKER + 1)
-                    if tr.lang and tr.lang ~= "" then
-                        active_label = active_label .. " · " .. tostring(tr.lang)
-                    end
-                    break
-                end
-            end
-        end
-        local msg_lines = {
-            "SubsDB · " .. title_str .. " " .. ep_str .. " — " .. tostring(#labels) .. " pista(s)",
-        }
-        if active_label then
-            msg_lines[#msg_lines + 1] = "Activa: " .. active_label .. " (mpv.conf)"
-        elseif sid_raw == "no" then
-            msg_lines[#msg_lines + 1] = "Activa: subtítulos desactivados"
-        else
-            msg_lines[#msg_lines + 1] = "Activa: pista del archivo / selección de mpv"
-        end
-        if #labels > 0 then
-            msg_lines[#msg_lines + 1] = "Cargadas: " .. table.concat(labels, " · ")
-        end
-        ui_toast(table.concat(msg_lines, "\n"), "info", 6500)
-        msg.info("[subsdb] pistas cargadas: " .. table.concat(labels, " | ")
-            .. " | activa=" .. tostring(active_label or sid_raw))
+        ui_toast(loaded_text, "info", 6500, badges_spec, badges_text)
+        msg.info("[subsdb] " .. loaded_text .. " | " .. table.concat(labels, " | "))
     end)
 end
 
@@ -980,11 +1143,7 @@ local function apply_resolved(gen, data, resolved)
     local candidates = select_candidates(work, code)
     if #candidates == 0 then
         local title = tostring(work.title or resolved.work_key or "?")
-        ui_toast(
-            "SubsDB · sin subtítulos para " .. title .. " " .. tostring(code)
-                .. " con los filtros configurados",
-            "warn", 5000
-        )
+        ui_toast(tr("no_candidates", title, tostring(code)), "warn", 5000)
         msg.info("[subsdb] sin candidatas tras filtrar para " .. title .. " " .. tostring(code))
         return
     end
@@ -1001,7 +1160,7 @@ local function try_resolve(gen)
     local data, ierr = load_index()
     if not data then
         if playback.attempts == 0 then
-            ui_toast("SubsDB · " .. tostring(ierr or "índice no disponible"), "warn", 5000)
+            ui_toast("SubsDB · " .. tostring(ierr or tr("index_unavailable")), "warn", 5000)
             msg.warn("[subsdb] " .. tostring(ierr))
         end
         return
@@ -1016,8 +1175,7 @@ local function try_resolve(gen)
             local work = data.works[wk]
             if not work then
                 ui_toast(
-                    "SubsDB · sin subtítulos para " .. tostring(ctx.mediaTitle or ("AniList " .. tostring(mid)))
-                        .. " (no está en la biblioteca)",
+                    tr("not_in_library", tostring(ctx.mediaTitle or ("AniList " .. tostring(mid)))),
                     "warn", 5000
                 )
                 msg.info("[subsdb] mediaId " .. tostring(mid) .. " no está en el índice")
@@ -1031,8 +1189,7 @@ local function try_resolve(gen)
                 return
             end
             ui_toast(
-                "SubsDB · sin subtítulos para " .. tostring(work.title or wk)
-                    .. " episodio " .. tostring(ctx.episodeNumber or "?"),
+                tr("episode_unmapped", tostring(work.title or wk), tostring(ctx.episodeNumber or "?")),
                 "warn", 5000
             )
             msg.info("[subsdb] episodio no mapeado para " .. tostring(wk))
@@ -1059,8 +1216,8 @@ local function try_resolve(gen)
     end
 
     local base = basename_raw(path)
-    if base == "" then base = "archivo actual" end
-    ui_toast("SubsDB · sin coincidencia para " .. base, "warn", 5000)
+    if base == "" then base = current_lang == "en" and "current file" or "archivo actual" end
+    ui_toast(tr("no_match", base), "warn", 5000)
     msg.info("[subsdb] sin coincidencia para " .. base)
 end
 
@@ -1086,21 +1243,26 @@ end
 -- ---------------------------------------------------------------------------
 
 read_opts()
+pcall(cleanup_stale_sessions)
 
 mp.register_event("file-loaded", function()
     local path = mp.get_property("path") or ""
     start_file(path)
 end)
 
-mp.register_event("end-file", function()
+mp.register_event("end-file", function(ev)
     playback.gen = playback.gen + 1
     cancel_timer()
     playback.added = {}
+    local reason = ev and ev.reason or nil
+    if reason == "quit" or reason == "stop" or reason == "error" then
+        pcall(cleanup_session)
+    end
 end)
 
 mp.register_event("shutdown", function()
     cancel_timer()
-    cleanup_session()
+    pcall(cleanup_session)
 end)
 
 mp.register_script_message("reload", function()

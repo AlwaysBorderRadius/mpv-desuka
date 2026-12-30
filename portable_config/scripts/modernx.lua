@@ -1158,6 +1158,7 @@ local state = {
     toast_head = nil,       -- flag row head (empty since markers were removed), escaped
     toast_tail = nil,       -- flag row tail, escaped
     toast_flag_lang = nil,  -- flag row language for vector flag
+    toast_badges = nil,     -- optional list of { lang, count } for multi-flag subtitle line
     toast_birth = nil,      -- mp.get_time() when shown (fade+rise entrance)
     toast_expiry = nil,     -- mp.get_time() when it hides (fade exit)
     -- <<< CUSTOM Desuka >>>
@@ -3492,6 +3493,7 @@ function show_toast(text, kind, source, duration)
     state.toast_head = nil
     state.toast_tail = nil
     state.toast_flag_lang = nil
+    state.toast_badges = nil
     -- >>> CUSTOM Desuka <<<
     -- Animate the entrance only: content swaps on a visible toast keep the
     -- original birth (no re-fade flicker while cycling); only expiry moves.
@@ -3521,6 +3523,24 @@ function show_toast(text, kind, source, duration)
     end
     -- <<< CUSTOM Desuka >>>
     request_tick()
+end
+
+-- Toast with an optional second line of vector flags + counts (SubsDB).
+-- badges_spec format: "es-ES=1;es-419=5;en=2".
+function show_toast_langs(text, kind, source, badges_spec, duration)
+    show_toast(text, kind, source, duration)
+    if not user_opts.toast_enabled then return end
+    local badges = {}
+    for part in tostring(badges_spec or ""):gmatch("[^;]+") do
+        local lang, count = part:match("^([^=]+)=(%d+)$")
+        if lang and lang ~= "" and count then
+            badges[#badges + 1] = { lang = lang, count = tonumber(count) or 0 }
+        end
+    end
+    if #badges > 0 then
+        state.toast_badges = badges
+        request_tick()
+    end
 end
 
 -- Single track row as toast, preserving the vector flag (cycle feedback).
@@ -3554,6 +3574,7 @@ function show_toast_row(row, kind, source, duration)
     local tail = tostring(row.tail or ""):gsub("^%s+", ""):gsub("%s+$", "")
     state.toast_tail = (tail ~= "") and escape_toast_text(tail) or nil
     state.toast_flag_lang = row.flag_lang
+    state.toast_badges = nil
     -- >>> CUSTOM Desuka <<<
     -- Same no-refade rule as show_toast (see above).
     local now = mp.get_time()
@@ -3594,6 +3615,7 @@ function clear_toast(source, force)
     state.toast_head = nil
     state.toast_tail = nil
     state.toast_flag_lang = nil
+    state.toast_badges = nil
     state.toast_birth = nil
     state.toast_expiry = nil
     if state.toast_hide_timer then state.toast_hide_timer:kill() end
@@ -3625,6 +3647,7 @@ local function render_toast(ass)
             state.toast_head = nil
             state.toast_tail = nil
             state.toast_flag_lang = nil
+            state.toast_badges = nil
             state.toast_birth = nil
             state.toast_expiry = nil
             if state.toast_fade_timer then state.toast_fade_timer:kill() end
@@ -3659,6 +3682,10 @@ local function render_toast(ass)
     local fontsize = tonumber(user_opts.toast_font_size) or 20
     local gap = tonumber(user_opts.track_flag_gap) or 2
     local cap = tonumber(user_opts.toast_max_width) or 900
+    local badge_fs = math.max(12, fontsize - 2)
+    local badge_gap = math.max(8, math.floor(fontsize * 0.9))
+    local badge_items, badge_total_w, badge_h = nil, 0, 0
+    local lines_h, badge_block_h = 0, 0
     -- flag row (track cycle): head + vector flag + tail, centered.
     -- An empty head still counts (rows no longer carry markers/numbers).
     local asset, flag_w, flag_h = nil, 0, 0
@@ -3709,14 +3736,87 @@ local function render_toast(ass)
         for i, line in ipairs(lines) do
             lines[i] = truncate_to_fit(line, content_max - 12, fontsize)
         end
+        if type(state.toast_badges) == "table" and #state.toast_badges > 0 then
+            badge_items = {}
+            for _, b in ipairs(state.toast_badges) do
+                local b_asset, b_fw, b_fh = get_flag_geometry(b.lang)
+                if not b_asset then b_asset, b_fw, b_fh = nil, 0, 0 end
+                local safe_lang = tostring(b.lang or ""):gsub("\\", "")
+                    :gsub("[\r\n]+", " "):gsub("{", "\\{")
+                local count_label = "(" .. tostring(b.count or 0) .. ")"
+                local label = b_asset and count_label
+                    or ((safe_lang ~= "" and (safe_lang .. " ") or "") .. count_label)
+                local lw = toast_measure(label, badge_fs)
+                local w = b_asset and (b_fw + gap + lw) or lw
+                badge_items[#badge_items + 1] = {
+                    asset = b_asset,
+                    flag_w = b_fw or 0,
+                    flag_h = b_fh or 0,
+                    label = label,
+                    width = w,
+                }
+                badge_total_w = badge_total_w + w
+                if b_asset and (b_fh or 0) > badge_h then badge_h = b_fh end
+            end
+            if #badge_items > 1 then
+                badge_total_w = badge_total_w + badge_gap * (#badge_items - 1)
+            end
+            if badge_total_w > content_max then
+                local full = badge_items
+                local kept = {}
+                local used = 0
+                local n = #full
+                for i = 1, n do
+                    local bi = full[i]
+                    local remaining = n - i
+                    local reserve = remaining > 0
+                        and (badge_gap + toast_measure("+" .. tostring(remaining), badge_fs))
+                        or 0
+                    local add = (i > 1 and badge_gap or 0) + bi.width
+                    if used + add + reserve > content_max and #kept > 0 then break end
+                    kept[#kept + 1] = bi
+                    used = used + add
+                end
+                local dropped = n - #kept
+                if dropped > 0 then
+                    local more_label = "+" .. tostring(dropped)
+                    local more_w = toast_measure(more_label, badge_fs)
+                    while #kept > 1 and used + badge_gap + more_w > content_max do
+                        local removed = table.remove(kept)
+                        used = used - removed.width - badge_gap
+                        dropped = dropped + 1
+                        more_label = "+" .. tostring(dropped)
+                        more_w = toast_measure(more_label, badge_fs)
+                    end
+                    kept[#kept + 1] = {
+                        asset = nil, flag_w = 0, flag_h = 0,
+                        label = more_label, width = more_w,
+                    }
+                end
+                badge_items = kept
+                badge_total_w = 0
+                for i, bi in ipairs(badge_items) do
+                    badge_total_w = badge_total_w + bi.width + (i > 1 and badge_gap or 0)
+                end
+            end
+            if badge_h < badge_fs * 1.1 then badge_h = badge_fs * 1.1 end
+        end
         local maxw = 0
         for _, line in ipairs(lines) do
             local w = toast_measure(line, fontsize)
             if w > maxw then maxw = w end
         end
+        lines_h = #lines * fontsize * 1.35
+        badge_block_h = badge_items and (badge_h + fontsize * 0.35) or 0
         pill_w = maxw + pad_x * 2 + 10
-        pill_h = #lines * fontsize * 1.35 + pad_y * 2 + pad_b
-        content_w, content_h = maxw, #lines * fontsize * 1.35
+        if badge_total_w > 0 then
+            local bw = badge_total_w + pad_x * 2 + 10
+            if bw > pill_w then pill_w = bw end
+            if badge_total_w > maxw then maxw = badge_total_w end
+        end
+        if pill_w > cap then pill_w = cap end
+        pill_h = lines_h + badge_block_h + pad_y * 2 + pad_b
+        content_w, content_h = maxw, lines_h + badge_block_h
     end
     -- fixed position: top-left | top-center | top-right, never moves with the OSC
     local pos = user_opts.toast_position or "top-center"
@@ -3735,6 +3835,12 @@ local function render_toast(ass)
     local y1 = y0 + pill_h
     -- text (and bar) vertical center, optical nudge included
     local tcy = y0 + pill_h / 2 + text_dy
+    local badge_cy = nil
+    if badge_items and #badge_items > 0 then
+        local content_top = y0 + pad_y
+        tcy = content_top + lines_h / 2 + text_dy
+        badge_cy = content_top + lines_h + fontsize * 0.35 + badge_h / 2
+    end
     local x0 = cx - pill_w / 2
     local x1 = cx + pill_w / 2
     if not asset then x1 = x1 - 10 end -- balance the text shift (plain only)
@@ -3889,6 +3995,36 @@ local function render_toast(ass)
         ass:an(5)
     end
     ass:append(text_style .. body)
+    if badge_items and #badge_items > 0 and badge_cy then
+        local b_style = "{\\blur0\\bord" .. t_bb .. "\\1c&H"
+            .. osc_color_convert(sanitize_hex_color(user_opts.toast_text_color, "#FFFFFF"))
+            .. "&\\3c&H"
+            .. osc_color_convert(sanitize_hex_color(user_opts.toast_text_border_color, "#000000"))
+            .. "&\\fs" .. badge_fs .. "\\q2\\fn" .. user_opts.font .. "}"
+        if fade < 1 then
+            b_style = b_style .. "{\\alpha&H" .. fade_aa .. "&}"
+        end
+        local sx = (cx - 5) - badge_total_w / 2
+        for _, bi in ipairs(badge_items) do
+            if bi.asset then
+                local fa = render_flag_geometry(bi.asset, sx, badge_cy - bi.flag_h / 2, fade_aa)
+                if fa then
+                    ass:new_event()
+                    ass:merge(fa)
+                end
+                ass:new_event()
+                ass:pos(sx + bi.flag_w + gap, badge_cy)
+                ass:an(4)
+                ass:append(b_style .. bi.label)
+            else
+                ass:new_event()
+                ass:pos(sx + bi.width / 2, badge_cy)
+                ass:an(5)
+                ass:append(b_style .. bi.label)
+            end
+            sx = sx + bi.width + badge_gap
+        end
+    end
 end
 -- <<< CUSTOM Desuka >>>
 
@@ -9228,6 +9364,9 @@ mp.register_script_message("modernx-toast", function(a1, a2, a3, a4)
         kind = "info"
     end
     show_toast(text, kind, source, dur)
+end)
+mp.register_script_message("modernx-toast-langs", function(kind, source, text, badges_spec, dur)
+    show_toast_langs(text, kind, source, badges_spec, dur)
 end)
 mp.register_script_message("modernx-toast-clear", function(source)
     clear_toast(source, source == nil or source == "")

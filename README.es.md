@@ -401,8 +401,9 @@ Carga automática de subtítulos externos desde la biblioteca local de SubsDB (s
 
 - Usa el índice compacto `out\mpv\index.json` que genera SubsDB en cada build; no necesita el servidor de SubsDB arrancado.
 - Para streaming/local lanzado desde Seanime usa el plugin `subsdb-context` (en el repo de SubsDB), que escribe el `mediaId`/episodio actual en `%TEMP%\subsdb-seanime-context.json`.
-- Las pistas se añaden como externas y aparecen en el menú de ModernX bajo un separador «Subtítulos de SubsDB»; la pista activa la decide `mpv.conf` (`slang`/perfiles).
-- Configurable desde `mpv desuka\portable_config\script-opts\subsdb.conf`: `enabled`, `languages`, `versions`, `include_official`, `include_fansubs`, `notify`, `index`.
+- Las pistas se añaden como externas y aparecen en el menú de ModernX bajo un separador «Subtítulos de SubsDB» (versión antes del grupo); la pista activa la decide `mpv.conf` (`slang`/perfiles).
+- El toast de carga muestra las banderas de los idiomas y el número de pistas por idioma.
+- Configurable desde `mpv desuka\portable_config\script-opts\subsdb.conf`: `language` (`auto` sigue ModernX, o `es`/`en`), `enabled`, `languages`, `versions`, `include_official`, `include_fansubs`, `notify`, `index`.
 - Las fuentes necesarias se copian temporalmente a `%TEMP%\subsdb-mpv\` y se limpian/restaura `sub-fonts-dir` al cerrar mpv. Toast de resultado (o de «sin coincidencia») por ModernX.
 
 ---
