@@ -616,6 +616,8 @@ local last_session_dir = nil
 local session_fonts_dir = nil
 local font_dir_state = nil
 local remove_subsdb_tracks -- forward declaration (defined below)
+local start_session_watcher -- forward declaration (defined below)
+local session_watchers = {} -- pid -> watcher desacoplado ya iniciado
 
 local function get_temp_root()
     if temp_root_cache then return temp_root_cache end
@@ -636,7 +638,13 @@ local function get_session_id()
 end
 
 local function get_session_fonts_dir()
-    if session_fonts_dir then return session_fonts_dir end
+    if session_fonts_dir then
+        local early_root = get_temp_root()
+        if early_root and type(start_session_watcher) == "function" then
+            start_session_watcher(early_root)
+        end
+        return session_fonts_dir
+    end
     local root = get_temp_root()
     if not root then return nil end
     local sid = get_session_id()
@@ -653,6 +661,9 @@ local function get_session_fonts_dir()
             session_fonts_dir = nil
             return nil
         end
+    end
+    if type(start_session_watcher) == "function" then
+        start_session_watcher(root)
     end
     return session_fonts_dir
 end
@@ -741,6 +752,25 @@ local function powershell_exe()
     return "powershell.exe"
 end
 
+local function spawn_detached_powershell(script)
+    if not is_win then return false end
+    local args = {
+        powershell_exe(), "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+        "-Command", script,
+    }
+    for _ = 1, 3 do
+        local ok, res = pcall(utils.subprocess, {
+            args = args,
+            detach = true,
+            playback_only = false,
+        })
+        if not ok or type(res) ~= "table" then return false end
+        if res.status == 0 then return true end
+        if res.status ~= -1 then return false end
+    end
+    return false
+end
+
 -- Windows keeps the session fonts open until mpv/libmpv is fully torn down.
 -- Spawn a detached helper that waits for exit and retries the delete; it has
 -- no console window and never blocks mpv shutdown.
@@ -763,20 +793,44 @@ local function schedule_deferred_cleanup(target, root)
         "Remove-Item -LiteralPath $rootPath -Force -ErrorAction SilentlyContinue",
         "}",
     }, " ")
-    local args = {
-        powershell_exe(), "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
-        "-Command", script,
-    }
-    for _ = 1, 3 do
-        local ok, res = pcall(utils.subprocess, {
-            args = args,
-            detach = true,
-            playback_only = false,
-        })
-        if not ok or type(res) ~= "table" then return false end
-        if res.status == 0 then return true end
-        if res.status ~= -1 then return false end
+    return spawn_detached_powershell(script)
+end
+
+-- Un watcher por PID de mpv espera a que muera el proceso y borra todas las
+-- sesiones de ese PID aunque termine por crash/kill o sin shutdown.
+start_session_watcher = function(root)
+    if not is_win or not root then return false end
+    local pid = mp.get_property_number("pid")
+    if not pid or pid <= 0 then return false end
+    local pid_i = math.floor(pid)
+    if session_watchers[pid_i] then return true end
+    local rootp = ps_quote(root:gsub("/", "\\"))
+    local script = table.concat({
+        "$ErrorActionPreference='SilentlyContinue';",
+        "$rootPath=" .. rootp .. ";",
+        "$procId=" .. tostring(pid_i) .. ";",
+        "$pattern='^[0-9]+_' + $procId + '_[0-9]+$';",
+        "$procStart=0;",
+        "$p=Get-Process -Id $procId -ErrorAction SilentlyContinue;",
+        "if($p){$procStart=$p.StartTime.ToFileTimeUtc()};",
+        "while($true){$p=Get-Process -Id $procId -ErrorAction SilentlyContinue; if(-not $p -or $p.StartTime.ToFileTimeUtc() -ne $procStart){break}; Start-Sleep -Milliseconds 500};",
+        "Start-Sleep -Milliseconds 300;",
+        "for($i=0;$i -lt 20;$i++){",
+        "$dirs=Get-ChildItem -LiteralPath $rootPath -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $pattern };",
+        "if(-not $dirs){break};",
+        "$dirs | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue };",
+        "Start-Sleep -Milliseconds 500",
+        "};",
+        "if((Test-Path -LiteralPath $rootPath) -and -not (Get-ChildItem -LiteralPath $rootPath -Force -ErrorAction SilentlyContinue)){",
+        "Remove-Item -LiteralPath $rootPath -Force -ErrorAction SilentlyContinue",
+        "}",
+    }, " ")
+    if spawn_detached_powershell(script) then
+        session_watchers[pid_i] = true
+        msg.verbose("[subsdb] watcher de sesión temporal iniciado (pid " .. tostring(pid_i) .. ")")
+        return true
     end
+    msg.warn("[subsdb] no se pudo iniciar watcher temporal (pid " .. tostring(pid_i) .. ")")
     return false
 end
 

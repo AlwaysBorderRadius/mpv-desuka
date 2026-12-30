@@ -3683,12 +3683,15 @@ local function render_toast(ass)
         fade_aa = string.format("%02X", math.floor((1 - fade) * 255 + 0.5))
     end
     local fontsize = tonumber(user_opts.toast_font_size) or 20
+    local line_h = fontsize * 1.35 -- >>> EDIT Desuka <<< -- pill line slot height
+    local line_pitch = fontsize -- >>> EDIT Desuka <<< -- actual ASS \N line pitch for Segoe UI
     local gap = tonumber(user_opts.track_flag_gap) or 2
     local cap = tonumber(user_opts.toast_max_width) or 900
     local badge_fs = math.max(12, fontsize - 2)
     local badge_gap = math.max(8, math.floor(fontsize * 0.9))
     local badge_items, badge_total_w, badge_h = nil, 0, 0
     local lines_h, badge_block_h = 0, 0
+    local badge_step = line_pitch -- >>> EDIT Desuka <<< -- center distance from last text line
     -- flag row (track cycle): head + vector flag + tail, centered.
     -- An empty head still counts (rows no longer carry markers/numbers).
     local asset, flag_w, flag_h = nil, 0, 0
@@ -3804,6 +3807,7 @@ local function render_toast(ass)
                 end
             end
             if badge_h < badge_fs * 1.1 then badge_h = badge_fs * 1.1 end
+            badge_step = math.max(line_pitch, (line_pitch + badge_h) / 2) -- >>> EDIT Desuka <<< -- avoid overlap with tall flags
             -- >>> CUSTOM Desuka: SubsDB badge alignment state <<<
             for _, bi in ipairs(badge_items) do
                 if bi.asset then
@@ -3818,8 +3822,8 @@ local function render_toast(ass)
             local w = toast_measure(line, fontsize)
             if w > maxw then maxw = w end
         end
-        lines_h = #lines * fontsize * 1.35
-        badge_block_h = badge_items and (badge_h + fontsize * 0.35) or 0
+        lines_h = #lines * line_h -- >>> EDIT Desuka <<< -- shared line pitch
+        badge_block_h = badge_items and math.max(line_h, badge_h) or 0 -- >>> EDIT Desuka <<< -- badges occupy one normal text row
         pill_w = maxw + pad_x * 2 + 10
         if badge_total_w > 0 then
             local bw = badge_total_w + pad_x * 2 + 10
@@ -3849,9 +3853,9 @@ local function render_toast(ass)
     local tcy = y0 + pill_h / 2 + text_dy
     local badge_cy = nil
     if badge_items and #badge_items > 0 then
-        local content_top = y0 + pad_y
-        tcy = content_top + lines_h / 2 + text_dy
-        badge_cy = content_top + lines_h + fontsize * 0.35 + badge_h / 2
+        local block_center = y0 + pill_h / 2 + text_dy -- >>> EDIT Desuka <<< -- same block center as plain text rows
+        tcy = block_center - badge_step / 2 -- >>> EDIT Desuka <<< -- center text+badges as one normal text block
+        badge_cy = tcy + ((#lines - 1) / 2) * line_pitch + badge_step -- >>> EDIT Desuka <<< -- same gap as plain multiline lines
     end
     local x0 = cx - pill_w / 2
     local x1 = cx + pill_w / 2
