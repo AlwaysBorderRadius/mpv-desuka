@@ -1601,8 +1601,11 @@ function get_tracklist(ttype)
             if drew_flag then
                 row.head = ""
                 if lang_label and title ~= "" and label:sub(1, #lang_label) == lang_label then
-                    row.tail = label:sub(#lang_label + 1):gsub("^%s+", "")
-                    if row.tail == "" then row.tail = nil end
+                    local tail = label:sub(#lang_label + 1):gsub("^%s+", "")
+                    if tail ~= "" then
+                        if _is_subsdb then tail = " " .. tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
+                        row.tail = tail
+                    end
                 end
                 row.flag_lang = lang
             end
@@ -3571,7 +3574,7 @@ function show_toast_row(row, kind, source, duration)
     state.toast_kind = kind
     state.toast_source = source
     state.toast_head = escape_toast_text(tostring(row.head or ""):gsub("%s+$", ""))
-    local tail = tostring(row.tail or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local tail = tostring(row.tail or ""):gsub("%s+$", "") -- >>> EDIT Desuka <<< -- keep SubsDB flag gap
     state.toast_tail = (tail ~= "") and escape_toast_text(tail) or nil
     state.toast_flag_lang = row.flag_lang
     state.toast_badges = nil
@@ -3708,6 +3711,7 @@ local function render_toast(ass)
     local pill_w, pill_h, head_w, tail_w, head_gap
     local content_w, content_h = 0, 0
     local lines = nil
+    local badge_has_flag = false -- >>> EDIT Desuka <<< -- only flag rows change the alignment
     if asset then
         head_w = toast_measure(state.toast_head, fontsize)
         head_gap = ((head_w or 0) > 0) and gap or 0 -- >>> EDIT Desuka <<< -- function scope: also used by the paint block below
@@ -3800,6 +3804,12 @@ local function render_toast(ass)
                 end
             end
             if badge_h < badge_fs * 1.1 then badge_h = badge_fs * 1.1 end
+            for _, bi in ipairs(badge_items) do
+                if bi.asset then
+                    badge_has_flag = true
+                    break
+                end
+            end
         end
         local maxw = 0
         for _, line in ipairs(lines) do
@@ -3987,7 +3997,7 @@ local function render_toast(ass)
     -- text: single line centered (tight pill); multiline left-aligned, normal paragraph
     local body = table.concat(lines, "\\N")
     ass:new_event()
-    if #lines > 1 then -- >>> EDIT Desuka <<< -- paragraphs read left-aligned, single lines unchanged
+    if #lines > 1 or badge_has_flag then -- >>> EDIT Desuka <<< -- flag rows are a left-aligned block
         ass:pos(x0 + pad_x, tcy)
         ass:an(4)
     else
@@ -4004,7 +4014,7 @@ local function render_toast(ass)
         if fade < 1 then
             b_style = b_style .. "{\\alpha&H" .. fade_aa .. "&}"
         end
-        local sx = (cx - 5) - badge_total_w / 2
+        local sx = badge_has_flag and (x0 + pad_x) or ((cx - 5) - badge_total_w / 2) -- >>> EDIT Desuka <<< -- flags start at the left edge of the text block
         for _, bi in ipairs(badge_items) do
             if bi.asset then
                 local fa = render_flag_geometry(bi.asset, sx, badge_cy - bi.flag_h / 2, fade_aa)
@@ -4084,7 +4094,7 @@ local function track_menu_item_width(item, fontsize, gap)
             local head_w = text_width(item.head:gsub("%s+$", ""), fontsize)
             local w = head_w + flag_w + ((head_w > 0) and gap or 0) -- >>> EDIT Desuka <<< -- no leading gap when head is empty
             if item.tail and item.tail ~= "" then
-                w = w + gap + text_width(item.tail:gsub("^%s+", ""), fontsize)
+                w = w + gap + text_width(item.tail:gsub("%s+$", ""), fontsize) -- >>> EDIT Desuka <<< -- keep SubsDB flag gap
             end
             return w
         end
@@ -4142,8 +4152,11 @@ local function track_menu_build(ttype)
         if drew_flag then
             item.head = ""
             if lang_label and title ~= "" and label:sub(1, #lang_label) == lang_label then
-                item.tail = label:sub(#lang_label + 1):gsub("^%s+", "")
-                if item.tail == "" then item.tail = nil end
+                local tail = label:sub(#lang_label + 1):gsub("^%s+", "")
+                if tail ~= "" then
+                    if is_subsdb then tail = " " .. tail end -- >>> EDIT Desuka <<< -- gap between flag and SubsDB version
+                    item.tail = tail
+                end
             end
             item.flag_lang = lang
         end
@@ -4446,7 +4459,7 @@ local function render_track_menu_one(ass, m, g, fade, dy, allow_hover)
                         ass:merge(flag_ass)
                     end
                     if item.tail and item.tail ~= "" then
-                        local tail = track_menu_fit(item.tail:gsub("^%s+", ""),
+                        local tail = track_menu_fit(item.tail:gsub("%s+$", ""), -- >>> EDIT Desuka <<< -- keep SubsDB flag gap
                             avail - head_w - head_gap - flag_w - gap, g.fontsize)
                         ass:new_event()
                         ass:pos(tx + head_w + head_gap + flag_w + gap, ty)
@@ -5565,7 +5578,7 @@ local BLOCK_PITCH = 1.2
 -- can be measured before anything is drawn.
 local function message_row_width(row, fontsize, gap)
     local head = row.head and row.head:gsub("%s+$", "")
-    local tail = row.tail and row.tail:gsub("^%s+", "")
+    local tail = row.tail and row.tail:gsub("%s+$", "") -- >>> EDIT Desuka <<< -- keep SubsDB flag gap
     if not head then
         return text_width(row.full or row.text or "", fontsize)
     end
@@ -5585,7 +5598,7 @@ end
 
 local function render_message_row(ass, row, x, y, fontsize, style, gap)
     local head = row.head and row.head:gsub("%s+$", "")
-    local tail = row.tail and row.tail:gsub("^%s+", "")
+    local tail = row.tail and row.tail:gsub("%s+$", "") -- >>> EDIT Desuka <<< -- keep SubsDB flag gap
     local asset, flag_w, flag_h
     if row.flag_lang then
         asset, flag_w, flag_h = get_flag_geometry(row.flag_lang)

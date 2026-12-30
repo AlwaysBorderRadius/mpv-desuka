@@ -585,13 +585,6 @@ local function fs_rmtree(path)
     return fs_command(fs_rmdir_args, path)
 end
 
-local FONT_EXTS = { [".ttf"] = true, [".otf"] = true, [".ttc"] = true, [".otc"] = true }
-local function is_font_file(name)
-    local n = tostring(name or ""):lower()
-    local ext = n:match("(%.[%a%d]+)$")
-    return ext ~= nil and FONT_EXTS[ext] == true
-end
-
 local function copy_file(src, dst)
     if not src or not dst then return false end
     local info = utils.file_info(dst)
@@ -622,7 +615,6 @@ local session_dir = nil
 local last_session_dir = nil
 local session_fonts_dir = nil
 local font_dir_state = nil
-local previous_fonts_copied = false
 local remove_subsdb_tracks -- forward declaration (defined below)
 
 local function get_temp_root()
@@ -665,23 +657,6 @@ local function get_session_fonts_dir()
     return session_fonts_dir
 end
 
-local function copy_dir_fonts(src_dir, dst_dir)
-    if not src_dir or src_dir == "" or not dst_dir then return end
-    local info = utils.file_info(src_dir)
-    if not (info and info.is_dir) then return end
-    if norm_fullpath(src_dir) == norm_fullpath(dst_dir) then return end
-    local entries = utils.readdir(src_dir, "all") or {}
-    for _, name in ipairs(entries) do
-        if name ~= "." and name ~= ".." and is_font_file(name) then
-            local src = utils.join_path(src_dir, name)
-            local fi = utils.file_info(src)
-            if fi and not fi.is_dir then
-                copy_file(src, utils.join_path(dst_dir, name))
-            end
-        end
-    end
-end
-
 local function prepare_fonts(data, candidates)
     local needed = {}
     local seen = {}
@@ -707,16 +682,6 @@ local function prepare_fonts(data, candidates)
     if not font_dir_state then
         local old = mp.get_property("sub-fonts-dir") or ""
         font_dir_state = { old = old, applied = false }
-    end
-
-    if not previous_fonts_copied then
-        previous_fonts_copied = true
-        local prev = font_dir_state.old
-        if prev == "" or prev == nil then prev = "~~/fonts" end
-        local prev_expanded = expand_path(prev)
-        if prev_expanded and prev_expanded ~= "" then
-            copy_dir_fonts(prev_expanded, dst_dir)
-        end
     end
 
     local root = data.library_root
@@ -761,9 +726,80 @@ local function remove_root_if_empty(root)
     end
 end
 
+local function ps_quote(s)
+    return "'" .. tostring(s):gsub("'", "''") .. "'"
+end
+
+local function powershell_exe()
+    local sysroot = os.getenv("SystemRoot") or os.getenv("WINDIR")
+    if sysroot and sysroot ~= "" then
+        local p = sysroot:gsub("[/\\]+$", "")
+            .. "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+        local info = utils.file_info(p)
+        if info and not info.is_dir then return p end
+    end
+    return "powershell.exe"
+end
+
+-- Windows keeps the session fonts open until mpv/libmpv is fully torn down.
+-- Spawn a detached helper that waits for exit and retries the delete; it has
+-- no console window and never blocks mpv shutdown.
+local function schedule_deferred_cleanup(target, root)
+    if not is_win or not target or not root then return false end
+    local sess = ps_quote(target:gsub("/", "\\"))
+    local rootp = ps_quote(root:gsub("/", "\\"))
+    local script = table.concat({
+        "$ErrorActionPreference='SilentlyContinue';",
+        "$sessPath=" .. sess .. ";",
+        "$rootPath=" .. rootp .. ";",
+        "Start-Sleep -Milliseconds 1500;",
+        "for($i=0;$i -lt 12;$i++){",
+        "if(-not (Test-Path -LiteralPath $sessPath)){break};",
+        "Remove-Item -LiteralPath $sessPath -Recurse -Force -ErrorAction SilentlyContinue;",
+        "if(-not (Test-Path -LiteralPath $sessPath)){break};",
+        "Start-Sleep -Milliseconds 500",
+        "};",
+        "if((Test-Path -LiteralPath $rootPath) -and -not (Get-ChildItem -LiteralPath $rootPath -Force -ErrorAction SilentlyContinue)){",
+        "Remove-Item -LiteralPath $rootPath -Force -ErrorAction SilentlyContinue",
+        "}",
+    }, " ")
+    local args = {
+        powershell_exe(), "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+        "-Command", script,
+    }
+    for _ = 1, 3 do
+        local ok, res = pcall(utils.subprocess, {
+            args = args,
+            detach = true,
+            playback_only = false,
+        })
+        if not ok or type(res) ~= "table" then return false end
+        if res.status == 0 then return true end
+        if res.status ~= -1 then return false end
+    end
+    return false
+end
+
+-- Sesiones que siguen existiendo tras un cleanup (stop/error con mpv aún vivo
+-- o helper aún en marcha). Se reintentan en el shutdown para borrarlas al cerrar.
+local pending_cleanups = {} -- target -> timestamp del helper, o false si falló
+
 local function cleanup_session()
     local root = get_temp_root()
-    local target = session_dir or last_session_dir
+    local now = mp.get_time()
+    local targets = {}
+    local seen = {}
+    local current = session_dir or last_session_dir
+    if current then
+        targets[#targets + 1] = current
+        seen[current] = true
+    end
+    for p in pairs(pending_cleanups) do
+        if not seen[p] then
+            targets[#targets + 1] = p
+            seen[p] = true
+        end
+    end
     -- Soltar pistas/fuentes antes de borrar: en Windows libass puede mantener
     -- abiertos los archivos de fuentes hasta destruir el renderer.
     if type(remove_subsdb_tracks) == "function" then
@@ -771,33 +807,52 @@ local function cleanup_session()
     end
     if font_dir_state and font_dir_state.applied then
         pcall(mp.set_property, "sub-fonts-dir", font_dir_state.old or "")
-        pcall(mp.commandv, "sub-reload")
         font_dir_state.applied = false
     end
-    local ok_clean = true
-    if root and target and norm_fullpath(target):sub(1, #norm_fullpath(root)) == norm_fullpath(root) then
-        local info = utils.file_info(target)
-        if info and info.is_dir then
-            local r = is_win and fs_rmtree(target:gsub("/", "\\")) or fs_rmtree(target)
-            if not r or (r.status and r.status ~= 0) then
-                ok_clean = false
-                msg.warn("[subsdb] no se pudo limpiar carpeta temporal: " .. tostring(target))
-            elseif utils.file_info(target) and utils.file_info(target).is_dir then
-                ok_clean = false
-                msg.warn("[subsdb] carpeta temporal sigue existiendo tras rmdir: " .. tostring(target))
+    local remaining = false
+    for _, target in ipairs(targets) do
+        local inside = root and target
+            and norm_fullpath(target):sub(1, #norm_fullpath(root)) == norm_fullpath(root)
+        if inside then
+            local info = utils.file_info(target)
+            if info and info.is_dir then
+                local r = is_win and fs_rmtree(target:gsub("/", "\\")) or fs_rmtree(target)
+                local after_r = utils.file_info(target)
+                if after_r and after_r.is_dir then
+                    remaining = true
+                    local last = pending_cleanups[target]
+                    if type(last) == "number" and now - last < 5 then
+                        msg.verbose("[subsdb] limpieza diferida en curso: " .. tostring(target))
+                    elseif schedule_deferred_cleanup(target, root) then
+                        pending_cleanups[target] = now
+                        msg.verbose("[subsdb] limpieza diferida programada: " .. tostring(target))
+                    else
+                        pending_cleanups[target] = false
+                        msg.warn("[subsdb] no se pudo programar la limpieza temporal: " .. tostring(target))
+                    end
+                else
+                    pending_cleanups[target] = nil
+                    if r and r.status and r.status ~= 0 then
+                        -- The directory vanished anyway (another cleanup raced us).
+                        msg.verbose("[subsdb] carpeta temporal ya eliminada: " .. tostring(target))
+                    end
+                end
+            else
+                pending_cleanups[target] = nil
             end
+        else
+            pending_cleanups[target] = nil
         end
     end
-    if ok_clean and root then remove_root_if_empty(root) end
+    if root then remove_root_if_empty(root) end
     -- En éxito o en fallo, invalida el estado de la sesión: si rmdir falló a
     -- medias no se debe reutilizar una carpeta de fuentes parcialmente vacía.
     session_dir = nil
     last_session_dir = nil
     session_fonts_dir = nil
-    previous_fonts_copied = false
     font_dir_state = nil
-    if not ok_clean then session_id = nil end
-    return ok_clean
+    if remaining then session_id = nil end
+    return not remaining
 end
 
 local function live_mpv_pids()
