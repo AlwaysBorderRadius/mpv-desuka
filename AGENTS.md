@@ -20,6 +20,9 @@ opciones, keybinds) + tooling en `.tools/`.
 ## Ficheros clave
 
 - `portable_config/scripts/modernx.lua` — OSC + tooltips/listas de pistas.
+- `portable_config/scripts/subsdb.lua` — subtítulos externos automáticos desde
+  SubsDB (índice local + contexto de Seanime; pistas marcadas `SubsDB · ` y
+  agrupadas bajo separador en ModernX). Opciones en `script-opts/subsdb.conf`.
 - `portable_config/scripts/flag-assets.lua` — bundle generado + custom.
 - `portable_config/script-opts/modernx.conf` — opciones (`track_language_mode`,
   `track_flag_gap`, `track_flag_size`, `font`, tamaños).
@@ -30,8 +33,10 @@ opciones, keybinds) + tooling en `.tools/`.
 ## File ownership (convención de marcadores)
 
 - Propios (comentarios normales, sin bloques `CUSTOM`/`EDIT`): `portable_config/scripts/update_checker.lua`,
-  `quick_subtitle_edit.lua`, `custom_screenshot_folder.lua`
+  `quick_subtitle_edit.lua`, `subsdb.lua`, `custom_screenshot_folder.lua`
   (mix de customscreenshot + screenshotfolder, reglas custom inline arriba del fichero).
+  Convención compartida con ModernX: las pistas externas de SubsDB llevan título
+  `SubsDB · ...` y ModernX las separa/limpia; no cambiar el marcador en un solo lado.
 - Base upstream (lo nuestro en bloques `CUSTOM`/`EDIT`): `modernx.lua`
   (https://github.com/zydezu/ModernX @ 739a201), `thumbfast.lua`
   (https://github.com/po5/thumbfast @ 0f711de), `autoload.lua`

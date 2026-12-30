@@ -1480,6 +1480,48 @@ function track_fallback_label(ttype, n)
 end
 -- <<< CUSTOM Desuka >>>
 
+-- >>> CUSTOM Desuka: SubsDB external subtitle grouping <<<
+-- subsdb.lua marks its external tracks with the "SubsDB · " prefix. Detect
+-- it here to strip the visible label and group them under a non-selectable
+-- separator in the subtitle menu.
+function subsdb_track_title_parts(track)
+    local title = ""
+    if track then
+        if not (track.title == nil) then
+            title = track.title
+        elseif track.metadata and track.metadata["name"] then
+            title = track.metadata["name"]
+        end
+    end
+    if type(title) ~= "string" then title = "" end
+    title = title:gsub("[\r\n]+", " ")
+    local marker = "SubsDB · "
+    if title:sub(1, #marker) == marker then
+        return true, title:sub(#marker + 1)
+    end
+    return false, title
+end
+
+function subsdb_separator_label()
+    if (user_opts.language or "en") == "es" then return "Subtítulos de SubsDB" end
+    return "SubsDB subtitles"
+end
+
+function subsdb_menu_selected_index(items, ttype)
+    local cur = tonumber(mp.get_property(ttype))
+    if not cur then
+        for i, item in ipairs(items) do
+            if item.osc_id == 0 then return i end
+        end
+        return 1
+    end
+    for i, item in ipairs(items) do
+        if item.mpv_id == cur then return i end
+    end
+    return 1
+end
+-- <<< CUSTOM Desuka >>>
+
 -- updates the OSC internal playlists, should be run each time the track-layout changes
 function update_tracklist()
     local tracktable = mp.get_property_native('track-list', {})
@@ -1522,18 +1564,9 @@ function get_tracklist(ttype)
         local mode = user_opts.track_language_mode or "code"
         for n = 1, #tracks_osc[ttype] do
             local track = tracks_osc[ttype][n]
-            local lang, title = 'unknown', ''
+            local lang = 'unknown'
             if not (track.lang == nil) then lang = track.lang end
-            if not (track.title == nil) then
-                title = track.title
-            elseif track.metadata and track.metadata["name"] then
-                title = track.metadata["name"]
-            end
-            -- one track, one row: stray line breaks would desync the block layout
-            if type(title) ~= "string" then
-                title = ""
-            end
-            title = title:gsub("[\r\n]+", " ")
+            local _is_subsdb, title = subsdb_track_title_parts(track)
             local label, lang_label
             local drew_flag = false
             if lang ~= nil and lang ~= 'unknown' and lang ~= '' then
@@ -3941,19 +3974,15 @@ local function track_menu_build(ttype)
     update_tracklist()
     local cur = get_track(ttype)
     local items = { { osc_id = 0, selected = (cur == 0), full = texts.off } }
+    local normal_items = {}
+    local subsdb_items = {}
     local name_map = get_track_name_map()
     local mode = user_opts.track_language_mode or "code"
     for n = 1, #tracks_osc[ttype] do
         local track = tracks_osc[ttype][n]
-        local lang, title = 'unknown', ''
+        local lang = 'unknown'
         if not (track.lang == nil) then lang = track.lang end
-        if not (track.title == nil) then
-            title = track.title
-        elseif track.metadata and track.metadata["name"] then
-            title = track.metadata["name"]
-        end
-        if type(title) ~= "string" then title = "" end
-        title = title:gsub("[\r\n]+", " ")
+        local is_subsdb, title = subsdb_track_title_parts(track)
         local item = { osc_id = n, mpv_id = track.id, selected = (track.id == tonumber(mp.get_property(ttype))) }
         local drew_flag = (mode == "flag") and flag_drawn(lang)
         local lang_label
@@ -3982,7 +4011,16 @@ local function track_menu_build(ttype)
             end
             item.flag_lang = lang
         end
-        items[#items + 1] = item
+        if is_subsdb then
+            subsdb_items[#subsdb_items + 1] = item
+        else
+            normal_items[#normal_items + 1] = item
+        end
+    end
+    for _, it in ipairs(normal_items) do items[#items + 1] = it end
+    if #subsdb_items > 0 then
+        items[#items + 1] = { kind = "separator", full = subsdb_separator_label() }
+        for _, it in ipairs(subsdb_items) do items[#items + 1] = it end
     end
     local header = track_header(ttype)
     local fontsize = user_opts.track_menu_font_size or 18
@@ -4004,7 +4042,7 @@ function track_menu_refresh()
     if m.offset > max_off then m.offset = max_off end
     if m.pressed and (m.pressed < 1 or m.pressed > #items) then m.pressed = nil end
     -- keep the selected row in view after external changes
-    local sel = get_track(m.ttype) + 1
+    local sel = subsdb_menu_selected_index(m.items, m.ttype)
     if sel < m.offset + 1 or sel > m.offset + max_rows then
         m.offset = math.min(math.max(0, sel - max_rows), max_off)
     end
@@ -4020,8 +4058,7 @@ function open_track_menu(ttype)
     end
     local header, items, width = track_menu_build(ttype)
     local max_rows = math.floor(user_opts.track_menu_max_rows or 8)
-    local cur = get_track(ttype)
-    local sel_idx = cur + 1
+    local sel_idx = subsdb_menu_selected_index(items, ttype)
     local offset = 0
     if sel_idx > max_rows then offset = math.min(sel_idx - max_rows, math.max(0, #items - max_rows)) end
     state.track_menu = { ttype = ttype, header = header, items = items, width = width, offset = offset, pressed = nil, born = mp.get_time() }
@@ -4068,6 +4105,7 @@ end
 function track_menu_select(item)
     local m = state.track_menu
     if not m or not item then return end
+    if item.kind == "separator" then return end
     local ttype = m.ttype
     update_tracklist()
     if ttype == "audio" then mp.set_property("lavfi-complex", "") end
@@ -4201,6 +4239,25 @@ local function render_track_menu_one(ass, m, g, fade, dy, allow_hover)
     for _, r in ipairs(g.rows) do
         local item = m.items[r.index]
         if item then
+            if item.kind == "separator" then
+                local sep_fs = math.max(10, g.fontsize - 4)
+                local tx = g.x0 + g.pad_x
+                local avail = r.x1 - tx - 4
+                local sep_style = "{\\blur0\\bord0\\1c&H999999&\\fs" .. sep_fs
+                    .. "\\fn" .. user_opts.font .. "\\alpha&H" .. fa .. "&}"
+                ass:new_event()
+                ass:pos(tx, (r.y0 + r.y1) / 2 + dy)
+                ass:an(4)
+                ass:append(sep_style)
+                ass:append(track_menu_fit(item.full or "", avail, sep_fs))
+                ass:new_event()
+                ass:pos(0, 0)
+                ass:an(7)
+                ass:append("{\\blur0\\bord0\\1c&H555555&\\alpha&H" .. fa .. "&}")
+                ass:draw_start()
+                ass:rect_cw(r.x0 + g.pad_x, r.y1 + dy - 2, r.x1 - g.pad_x, r.y1 + dy - 1)
+                ass:draw_stop()
+            else
             local hovered = mx >= r.x0 and mx <= r.x1 and my >= r.y0 and my <= r.y1
             local pressed = (m.pressed == r.index) and hovered
             if item.selected or pressed then
@@ -4268,6 +4325,7 @@ local function render_track_menu_one(ass, m, g, fade, dy, allow_hover)
                 ass:an(4)
                 ass:append(style)
                 ass:append(track_menu_fit(item.full, avail, g.fontsize))
+            end
             end
         end
     end
@@ -4408,7 +4466,10 @@ function track_menu_handle_event(source, what)
             for _, r in ipairs(g.rows) do
                 if mx >= r.x0 and mx <= r.x1 and my >= r.y0 and my <= r.y1 then
                     track_menu_drop_gesture() -- abort any in-flight OSC drag first
-                    m.pressed = r.index
+                    local item = m.items[r.index]
+                    if item and item.kind ~= "separator" then
+                        m.pressed = r.index
+                    end
                     request_tick()
                     return true
                 end
